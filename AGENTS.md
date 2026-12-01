@@ -29,6 +29,8 @@
 - Preview and explicit approval precede plan persistence. Keep failures visible and never present a failed refresh as a failed save.
 - Default automatic screensaver window is 20:00–07:00 Copenhagen time, after inactivity. Settings are per device, independent of dark theme; preserve Never/disabled preferences.
 - Reuse the existing house icon; do not redesign branding unless requested.
+- Font choice is allowlisted (system/inter/arial/verdana) and independent per ordinary browser or paired tablet. Inter is pinned, self-hosted and loaded only when selected. Keep its OFL license, checksum and content-addressed URL together; never add a third-party font request.
+- Calendar details use web/event-time.js for explicit Copenhagen start/end dates. Tablet event details are read-only and use already sanitized state; never expose notes, private calendar URLs or add writes. Date-only tasks have no invented end time.
 
 ## Tablet access
 - `/tablet` is a separate, limited browser interface; `/api/tablet/*` never falls back to an ordinary administrator session.

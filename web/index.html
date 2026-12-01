@@ -13,7 +13,7 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/style.css?v=day-home-1">
 <link rel="stylesheet" href="/tablet.css?v=1">
-<script src="/planner-dates.js?v=start-date-1" defer></script><script src="/day-rollover.js" defer></script>
+<script src="/planner-dates.js?v=start-date-1" defer></script><script src="/day-rollover.js" defer></script><script src="/event-time.js" defer></script>
 <script src="/saver-schedule.js?v=1" defer></script>
 <script src="/planning-tools.js?v=shared-turnus-1" defer></script>
 <script src="/settings-folders.js?v=1" defer></script>
@@ -174,7 +174,9 @@
      <section class="settings-panel settings-extra-card" aria-label="Skærm og nattilstand">
        <h2>Skærm og nattilstand</h2>
        <p class="muted">Indstillingerne gælder denne enhed, så iPad og telefon kan have forskellige skærmtilstande.</p>
+       <p id="fontHelp" class="muted">Skrifttypen skifter med det samme og gemmes på denne browser. Inter hentes fra FamilieHub, ikke fra en ekstern fonttjeneste. For en parret tablet vælges skrifttypen under Tablets og skærme.</p>
        <div class="display-form">
+        <label class="field">Skrifttype<select id="fontChoice" aria-describedby="fontHelp"><option value="system">System (standard)</option></select></label>
         <label class="field">Tema<select id="themeMode"><option value="auto">Automatisk</option><option value="light">Lys</option><option value="dark">Mørk</option></select></label>
         <label class="field">Nat starter<input id="nightFrom" type="time" value="21:00"></label>
         <label class="field">Dag starter<input id="nightTo" type="time" value="07:00"></label>

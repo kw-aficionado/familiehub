@@ -112,3 +112,11 @@ Rapportér separat, hvad der er committet, testet, flettet, publiceret og instal
 Kør `node --test tests/day_rollover.test.js tests/day_navigation.test.js` og
 `python3 scripts/test-midnight-browser.py`. Det sidste bruger en ny lokal database
 og et simuleret browserur fra i går til serverens rigtige dagsdato.
+
+## Skrifttyper og aftaletider
+
+Se [skrifttype- og tidsvisningen](DISPLAY.md). `web/saver-schedule.js` normaliserer
+fontvalget, og tabletindstillingen gemmes i eksisterende `display_json`.
+`web/event-time.js` formatterer start/slut i dansk tid uden netværkskald.
+Kør `python3 scripts/test-display-browser.py` sammen med `sh scripts/check.sh`.
+Testen starter altid en ny lokal server med midlertidige fiktive data.

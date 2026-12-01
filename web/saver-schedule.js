@@ -8,10 +8,15 @@
   function validClock(value) {
     return typeof value === 'string' && /^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(value);
   }
+  function validFont(value) { return ['system','inter','arial','verdana'].indexOf(value) !== -1; }
+  function fontOptions() {
+    return '<option value="system">System (standard)</option><option value="inter">Inter</option><option value="arial">Arial</option><option value="verdana">Verdana</option>';
+  }
   function normalize(saved) {
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
-    var prefs = {theme:'auto', nightFrom:'21:00', nightTo:'07:00', saverDelay:10,
+    var prefs = {font:'system', theme:'auto', nightFrom:'21:00', nightTo:'07:00', saverDelay:10,
       saverMode:'scheduled', saverFrom:'20:00', saverTo:'07:00'};
+    if (validFont(saved.font)) prefs.font = saved.font;
     if (['auto','light','dark'].indexOf(saved.theme) !== -1) prefs.theme = saved.theme;
     ['nightFrom','nightTo','saverFrom','saverTo'].forEach(function (key) {
       if (validClock(saved[key])) prefs[key] = saved[key];
@@ -40,5 +45,5 @@
     var current = hour * 60 + minute, from = minutes(prefs.saverFrom), to = minutes(prefs.saverTo);
     return from > to ? current >= from || current < to : current >= from && current < to;
   }
-  return {validClock:validClock, normalize:normalize, allowed:allowed};
+  return {validFont:validFont, fontOptions:fontOptions, validClock:validClock, normalize:normalize, allowed:allowed};
 });
