@@ -41,6 +41,12 @@ jobs:
             git apply --check .github/status-polish.patch
             git apply .github/status-polish.patch
           fi
+      - name: Fix stale counts and retain strict offline browser assertions
+        run: |
+          if ! git apply --reverse --check .github/status-offline.patch 2>/dev/null; then
+            git apply --check .github/status-offline.patch
+            git apply .github/status-offline.patch
+          fi
       - name: Backend, focused UI and syntax verification
         run: |
           go test -timeout 5m ./...
