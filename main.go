@@ -170,7 +170,9 @@ func securityHeaders(h http.Handler) http.Handler {
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		// Never serve an old Safari-cached dashboard when the container is updated.
-		if !strings.HasPrefix(r.URL.Path, "/api/") {
+		if (r.Method == "GET" || r.Method == "HEAD") && r.URL.Path == "/fonts/inter-v4.1-693b77d4.woff2" {
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		} else if !strings.HasPrefix(r.URL.Path, "/api/") {
 			w.Header().Set("Cache-Control", "no-store, max-age=0")
 		}
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")

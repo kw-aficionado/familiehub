@@ -89,6 +89,18 @@ Eksisterende indstillinger bevares, også en deaktiveret pauseskærm. Temaets na
 
 Hus-ikonet bruges som SVG-favicon, ICO-fallback og 180 × 180 Apple touch-ikon. Pauseskærmen ændrer ikke enhedens fysiske lysstyrke eller iPadOS' egen skærmlås.
 
+### Skrifttype og aftalernes sluttid
+
+Vælg **System (standard), Inter, Arial eller Verdana** under **Indstillinger → Skærm og nattilstand → Skrifttype**. Valget vises straks og gemmes pr. browser. For en parret `/tablet`-skærm vælger administratoren i stedet skrifttypen under **Tablets og skærme → Redigér → Skrifttype**. Parrede tablets og almindelige browsere beholder deres separate indstillinger.
+
+Inter leveres lokalt fra FamilieHub, hentes kun når den vælges og kan caches på enheden. Systemskrifttypen er fortsat standard. Skrifttypevalg udløser ingen nye kalender- eller AI-kald.
+
+Når en kalenderaftale åbnes, vises både **Start** og **Slut** med dato og dansk tidszone, også for eksterne aftaler. Tabletvisningen har en skrivebeskyttet detaljedialog ved tryk på en aftale. Der opfindes ikke sluttider for almindelige dato-baserede pligter. Se [skrifttyper og aftaletider](docs/DISPLAY.md).
+
+![Skrifttypevalg med Inter og bevarede skærmindstillinger](docs/screenshots/skrifttype.webp)
+
+![Skrivebeskyttet aftaledetalje med start- og sluttid i dansk tid](docs/screenshots/aftale-tider.webp)
+
 ## Skærmbilleder
 
 **Rigtige browseroptagelser af denne apps frontend og Go-backend med fiktive demodata i en ny, midlertidig SQLite-database.** Ingen private familiedata, kalenderforbindelser eller API-nøgler er brugt. Footeren viser derfor `Build demo`.

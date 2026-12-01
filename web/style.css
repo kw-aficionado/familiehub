@@ -352,3 +352,15 @@ html[data-theme="dark"] .settings-section>summary,html[data-theme="dark"] .quick
 html[data-theme="dark"] .followup-panel,html[data-theme="dark"] .followup-card{background:#20363b;border-color:#436064;color:#e8f2f1}
 html[data-theme="dark"] .followup-badge.orange{background:#534224;color:#ffe2a0}html[data-theme="dark"] .followup-badge.red{background:#542c2a;color:#ffbdb4}html[data-theme="dark"] .followup-badge.deferred,html[data-theme="dark"] .followup-badge.neutral{background:#354b58;color:#d7e7f0}
 @media(max-width:600px){.followup-grid{grid-template-columns:minmax(0,1fr)}.followup-panel{padding:12px}.followup-card .ai-actions button{min-height:44px}.followup-policy-row{align-items:stretch}}
+
+/* Inter v4.1 is pinned and self-hosted. No request until Inter is selected. */
+@font-face{font-family:"FamilieHub Inter";src:url("/fonts/inter-v4.1-693b77d4.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+:root[data-font="inter"]{font-family:"FamilieHub Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+:root[data-font="arial"]{font-family:Arial,"Helvetica Neue",sans-serif}
+:root[data-font="verdana"]{font-family:Verdana,Geneva,sans-serif}
+.event-time-details{display:grid;grid-template-columns:4rem minmax(0,1fr);gap:10px 12px;margin:12px 0;line-height:1.55}
+.event-time-details dt{font-weight:700}.event-time-details dd{margin:0;overflow-wrap:anywhere}
+.event-time-zone{font-size:12px;margin:0 0 16px;color:#758f90}
+.tablet-event-button{width:100%;text-align:left;background:transparent;color:inherit;border:0;border-bottom:1px solid #eef2ef;padding:11px 0}
+.tablet-event-button>span:last-child{min-width:0;flex:1;overflow-wrap:anywhere}
+.tablet-event-button:hover{background:rgba(127,157,150,.08)}

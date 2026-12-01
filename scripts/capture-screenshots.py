@@ -158,6 +158,10 @@ def main() -> None:
                     expect(page.locator("#saverFrom")).to_have_value("20:00")
                     expect(page.locator("#saverTo")).to_have_value("07:00")
                     capture("skaermindstillinger.webp", locator='section[aria-label="Skærm og nattilstand"]')
+                    page.locator("#fontChoice").select_option("inter")
+                    page.evaluate("document.fonts.ready")
+                    capture("skrifttype.webp", locator='section[aria-label="Skærm og nattilstand"]')
+                    page.locator("#fontChoice").select_option("system")
                     page.locator("#quickstartOpenBtn").click()
                     for index, title in enumerate(["T\u00f8mme og fylde opvaskemaskine", "D\u00e6kke bord"]):
                         box = page.locator("fieldset.quick-task").filter(has=page.locator("legend", has_text=title))
@@ -203,6 +207,11 @@ def main() -> None:
                     expect(tablet_page.locator("#tabletApp")).to_be_visible()
                     expect(tablet_page.locator("#tabletTasks input")).to_have_count(len(current))
                     capture("tablet.webp", target=tablet_page)
+                    tablet_page.locator("#tabletEvents button").filter(has_text="Fodboldtræning").click()
+                    expect(tablet_page.locator("#tabletEventModal")).to_be_visible()
+                    capture("aftale-tider.webp", target=tablet_page, locator="#tabletEventModal .dialog")
+                    tablet_page.locator("#tabletEventClose").click()
+
                     page.locator("#tabletRefreshBtn").click()
                     expect(page.locator("#tabletDevices")).to_contain_text("Forbundet")
                     capture("tablets-settings.webp", locator="#tabletsPanel")
@@ -223,7 +232,7 @@ def main() -> None:
                     phone_context.close()
                     context.close()
                     browser.close()
-                source_files = sorted([*ROOT.glob("web/*"), *ROOT.glob("*.go"), *ROOT.glob("internal/**/*.go")])
+                source_files = sorted([*ROOT.glob("web/**/*"), *ROOT.glob("*.go"), *ROOT.glob("internal/**/*.go")])
                 source_hashes = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in source_files if path.is_file()}
                 manifest = {"schema_version": 1, "captured_at": datetime.now(timezone.utc).isoformat(), "fixture_date": today.isoformat(), "timezone": "Europe/Copenhagen", "fixture_kind": "fictional family in a new temporary SQLite database", "backend": "real Go app, loopback only, no external integrations", "browser": "Chromium " + browser_version, "source_hashes": source_hashes, "images": images}
                 (OUTPUT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

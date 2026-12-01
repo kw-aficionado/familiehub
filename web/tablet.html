@@ -6,7 +6,7 @@
 <title>FamilieHub - Tablet</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/tablet.webmanifest">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/tablet.css">
-<script src="/planner-dates.js" defer></script><script src="/day-rollover.js" defer></script><script src="/saver-schedule.js" defer></script><script src="/login-wait.js" defer></script><script src="/followup-ui.js?v=1" defer></script><script src="/tablet.js" defer></script>
+<script src="/planner-dates.js" defer></script><script src="/day-rollover.js" defer></script><script src="/event-time.js" defer></script><script src="/saver-schedule.js" defer></script><script src="/login-wait.js" defer></script><script src="/followup-ui.js?v=1" defer></script><script src="/tablet.js" defer></script>
 </head>
 <body>
 <section id="tabletPairing" class="login-screen hidden">
@@ -28,4 +28,13 @@
  <footer class="tablet-footer"><p id="tabletUpdated"></p><a href="/" class="text-button">Administration med almindeligt login</a><button id="tabletDisconnect" class="text-button">Afbryd denne tablet</button></footer>
 </main>
 <div id="tabletSaver" class="screensaver hidden" role="button" tabindex="0" aria-label="Tryk for at g&#229; tilbage til FamilieHub"><div class="saver-inner"><p class="saver-label">FamilieHub</p><time id="tabletSaverClock" class="saver-clock"></time><p id="tabletSaverDate" class="saver-date"></p><p class="saver-hint">Tryk p&#229; sk&#230;rmen for at vise dagens overblik</p></div></div>
+<div id="tabletEventModal" class="modal-layer hidden">
+ <div id="tabletEventBackdrop" class="modal-backdrop"></div>
+ <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="tabletEventTitle">
+  <div class="dialog-head"><h2 id="tabletEventTitle"></h2><button id="tabletEventClose" type="button" class="icon-button" aria-label="Luk aftale">&#215;</button></div>
+  <dl id="tabletEventTimes" class="event-time-details"></dl>
+  <p class="event-time-zone">Dansk tid (Europe/Copenhagen)</p>
+  <p class="muted">Kun visning. Aftalen kan ikke redigeres fra denne tablet.</p>
+ </section>
+</div>
 </body></html>

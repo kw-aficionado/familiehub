@@ -121,7 +121,7 @@
     node.style.setProperty('--event-stripe',stripeOf(colors));
     node.style.backgroundColor=tint(colors[0],0.09);
     var meta=el('span',{'class':'event-meta'});
-    meta.appendChild(el('span',{'class':'event-time'},clock(ev.start_at)));
+    meta.appendChild(el('span',{'class':'event-time'},window.FamilyHubEventTime.range(ev)));
     if(ev.external)meta.appendChild(el('span',{'class':'external-symbol','aria-label':'Ekstern kalender'},'↗'));
     if(ev.category)meta.appendChild(el('span',{'class':'event-category'},'#'+ev.category));
     node.appendChild(meta);
@@ -159,9 +159,10 @@
   function personOptions(selected,emptyText){return '<option value="">'+esc(emptyText||'Ingen')+'</option>'+S.people.map(function(p){return '<option value="'+esc(p.id)+'"'+(selected===p.id?' selected':'')+'>'+esc(p.name)+'</option>'}).join('')}
   function field(label,html){return '<label class="field">'+esc(label)+html+'</label>'}
   async function saveOrError(fn){try{await fn();closeModal();await load();if(S.page==='opgaver')await loadTasksPage()}catch(e){$('formError').textContent=e.message}}
-  function openEvent(e){var editing=!!e;if(e&&e.external){openModal('Kalenderaftale','<p><strong>'+esc(e.title)+'</strong></p><p>'+esc(formatDate(new Date(e.start_at),{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))+'</p><p>'+esc(e.location)+'</p><p class="muted">Kilde: '+esc(window.FamilyHubPlanningTools.sourceLabel(e))+'. Ekstern kalenderaftale. Redigér den i den oprindelige kalender.</p>');return}
+  function eventTimesHTML(e){var times=window.FamilyHubEventTime.details(e);return '<dl class="event-time-details"><dt>Start</dt><dd>'+esc(times.start)+'</dd><dt>Slut</dt><dd>'+esc(times.end)+'</dd></dl><p class="event-time-zone">Dansk tid (Europe/Copenhagen)</p>'}
+  function openEvent(e){var editing=!!e;if(e&&e.external){openModal('Kalenderaftale','<p><strong>'+esc(e.title)+'</strong></p>'+eventTimesHTML(e)+'<p>'+esc(e.location)+'</p><p class="muted">Kilde: '+esc(window.FamilyHubPlanningTools.sourceLabel(e))+'. Ekstern kalenderaftale. Redigér den i den oprindelige kalender.</p>');return}
     var start=e?new Date(e.start_at):new Date(S.focus.getFullYear(),S.focus.getMonth(),S.focus.getDate(),15,0),end=e?new Date(e.end_at):new Date(start.getTime()+60*60*1000);
-    var html='<form id="entryForm" class="form-grid">'+field('Titel','<input name="title" maxlength="150" required value="'+esc(e?e.title:'')+'">')+
+    var html=(editing?eventTimesHTML(e):'')+'<form id="entryForm" class="form-grid">'+field('Titel','<input name="title" maxlength="150" required value="'+esc(e?e.title:'')+'">')+
       field('Start','<input name="start" type="datetime-local" required value="'+esc(dateTimeInput(start))+'">')+
       field('Slut','<input name="end" type="datetime-local" required value="'+esc(dateTimeInput(end))+'">')+
       field('Type','<select name="kind"><option value="aftale">Aftale</option><option value="legeaftale">Legeaftale</option><option value="aktivitet">Aktivitet</option><option value="andet">Andet</option></select>')+
@@ -602,6 +603,8 @@
     var saved={};
     try{saved=JSON.parse(localStorage.getItem('familiehub-display-v1')||'{}')}catch(e){}
     displayPrefs=saverRules.normalize(saved);
+    $('fontChoice').innerHTML=saverRules.fontOptions();$('fontChoice').value=displayPrefs.font;
+    document.documentElement.setAttribute('data-font',displayPrefs.font);
     $('themeMode').value=displayPrefs.theme;
     $('nightFrom').value=displayPrefs.nightFrom;
     $('nightTo').value=displayPrefs.nightTo;
@@ -627,12 +630,13 @@
     if(mode==='scheduled'&&(!validClock(from)||!validClock(to)||from===to)){
       saverSettingsStatus('V\u00e6lg to forskellige, gyldige klokkesl\u00e6t. Brug Hele d\u00f8gnet for ingen tidsbegr\u00e6nsning.',true);return;
     }
-    displayPrefs=saverRules.normalize({theme:$('themeMode').value,nightFrom:$('nightFrom').value,
+    displayPrefs=saverRules.normalize({font:$('fontChoice').value,theme:$('themeMode').value,nightFrom:$('nightFrom').value,
       nightTo:$('nightTo').value,saverDelay:$('saverDelay').value,saverMode:mode,saverFrom:from,saverTo:to});
     updateSaverSettingsControls();
     try{localStorage.setItem('familiehub-display-v1',JSON.stringify(displayPrefs))}catch(e){
       saverSettingsStatus('Indstillingerne virker nu, men browseren kunne ikke gemme dem til n\u00e6ste bes\u00f8g.',true);
     }
+    document.documentElement.setAttribute('data-font',displayPrefs.font);
     hideSaver();saverLastActivity=Date.now();applyTheme();scheduleSaver();
   }
   function updateSaver(){
@@ -673,7 +677,7 @@
   function activity(){
     saverLastActivity=Date.now();hideSaver();scheduleSaver();
   }
-  ['themeMode','nightFrom','nightTo','saverDelay','saverMode','saverFrom','saverTo'].forEach(function(id){$(id).addEventListener('change',saveDisplaySettings)});
+  ['fontChoice','themeMode','nightFrom','nightTo','saverDelay','saverMode','saverFrom','saverTo'].forEach(function(id){$(id).addEventListener('change',saveDisplaySettings)});
   // Manual preview is explicitly allowed outside automatic hours (also when disabled).
   $('saverPreviewBtn').addEventListener('click',function(){if(showSaver(true))scheduleSaver()});
   $('screensaver').addEventListener('click',activity);

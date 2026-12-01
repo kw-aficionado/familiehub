@@ -81,3 +81,7 @@ spærring, mobilvisning og login-nedtælling mod en ny lokal testserver.
 
 `restopgaver.webp` og `opfoelgning.webp` viser kun fiktive rester i den samme
 isolerede optagelse. Ingen privat historik eller begrundelse bruges.
+
+Skrifttypevalget med Inter og den skrivebeskyttede aftaledialog optages som
+`skrifttype.webp` og `aftale-tider.webp`. Der bruges fortsat udelukkende fiktive
+data og en ny lokal database. Inter hentes fra samme lokale app-origin.

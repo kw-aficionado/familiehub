@@ -11,7 +11,7 @@ const defaults = () => rules.normalize();
 const allowed = (iso, prefs = defaults()) => rules.allowed(new Date(iso), prefs);
 
 test('new and existing devices default to the independent 20:00-07:00 window', () => {
-  assert.deepEqual(defaults(), {theme:'auto', nightFrom:'21:00', nightTo:'07:00', saverDelay:10,
+  assert.deepEqual(defaults(), {font:'system', theme:'auto', nightFrom:'21:00', nightTo:'07:00', saverDelay:10,
     saverMode:'scheduled', saverFrom:'20:00', saverTo:'07:00'});
   const old = rules.normalize({theme:'light', nightFrom:'22:30', nightTo:'08:00', saverDelay:0});
   assert.equal(old.theme, 'light'); assert.equal(old.nightFrom, '22:30');

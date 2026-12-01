@@ -22,6 +22,7 @@ const tabletAbsoluteLifetime = 180 * 24 * time.Hour
 const tabletPairLifetime = 10 * time.Minute
 
 type tabletDisplay struct {
+	Font       string `json:"font"`
 	Theme      string `json:"theme"`
 	NightFrom  string `json:"nightFrom"`
 	NightTo    string `json:"nightTo"`
@@ -54,7 +55,7 @@ type tabletSession struct {
 }
 
 func defaultTabletDisplay() *tabletDisplay {
-	return &tabletDisplay{Theme: "auto", NightFrom: "21:00", NightTo: "07:00", SaverMode: "scheduled", SaverFrom: "20:00", SaverTo: "07:00", SaverDelay: 10}
+	return &tabletDisplay{Font: "system", Theme: "auto", NightFrom: "21:00", NightTo: "07:00", SaverMode: "scheduled", SaverFrom: "20:00", SaverTo: "07:00", SaverDelay: 10}
 }
 func tabletClock(s string) bool {
 	t, e := time.Parse("15:04", s)
@@ -78,6 +79,14 @@ func (a *App) validateTablet(v *tabletConfig) error {
 		v.Display = defaultTabletDisplay()
 	}
 	d := v.Display
+	if d.Font == "" {
+		d.Font = "system"
+	} // Older clients omit the additive field.
+	switch d.Font {
+	case "system", "inter", "arial", "verdana":
+	default:
+		return badPlan(400, "Vælg en gyldig skrifttype")
+	}
 	if (d.Theme != "auto" && d.Theme != "light" && d.Theme != "dark") || (d.SaverMode != "scheduled" && d.SaverMode != "always") {
 		return badPlan(400, "Ugyldig sk\u00e6rmtilstand")
 	}
@@ -131,6 +140,11 @@ func tabletRecord(r map[string]string, now time.Time) tabletDevice {
 	d.PersonFilter = r["person_filter"]
 	d.Display = defaultTabletDisplay()
 	_ = json.Unmarshal([]byte(r["display_json"]), d.Display)
+	switch d.Display.Font {
+	case "system", "inter", "arial", "verdana":
+	default:
+		d.Display.Font = "system"
+	}
 	at := now.UTC().Format(time.RFC3339)
 	switch {
 	case d.RevokedAt != "":
