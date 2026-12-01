@@ -35,6 +35,12 @@ jobs:
               subprocess.run(['git', 'apply', '--check', '-'], input=patch, check=True)
               subprocess.run(['git', 'apply', '-'], input=patch, check=True)
           PY
+      - name: Apply readable tablet startup and deadline regression fix
+        run: |
+          if ! git apply --reverse --check .github/status-polish.patch 2>/dev/null; then
+            git apply --check .github/status-polish.patch
+            git apply .github/status-polish.patch
+          fi
       - name: Backend, focused UI and syntax verification
         run: |
           go test -timeout 5m ./...
