@@ -1,0 +1,106 @@
+diff --git a/scripts/test-status-browser.py b/scripts/test-status-browser.py
+index b246d91..774f618 100644
+--- a/scripts/test-status-browser.py
++++ b/scripts/test-status-browser.py
+@@ -138,9 +138,15 @@ def main():
+                     display_context.set_offline(True)
+                     display.locator('#tabletStatus').get_by_role('button',name='Opdat\u00e9r',exact=True).click()
+                     expect(display.locator('#tabletFilters .status-filter-count').first).to_have_text('?')
++                    expect(display.locator('#tabletFilters .status-filter-count small')).to_have_count(0)
++                    expect(display.locator('#tabletFilters .status-filter-count.overdue')).to_have_count(0)
++                    expect(display.locator('#tabletFilters [data-person-id=""]')).to_have_attribute('title','Alle \u00b7 Status ukendt \u2013 visningen skal opdateres')
+                     expect(display.locator('#tabletStatus .need-idle').get_by_role('button',name='Der er behov')).to_be_disabled()
+                     display.locator('#tabletFilters [data-person-id="'+people[0]['id']+'"]').click()
+                     expect(display.locator('#tabletFilters .status-filter-count').first).to_have_text('?')
++                    expect(display.locator('#tabletFilters .status-filter-count small')).to_have_count(0)
++                    expect(display.locator('#tabletFilters .status-filter-count.overdue')).to_have_count(0)
++                    expect(display.locator('#tabletFilters [data-person-id=""]')).to_have_attribute('title','Alle \u00b7 Status ukendt \u2013 visningen skal opdateres')
+                     expect(display.locator('#tabletStatus .need-idle').get_by_role('button',name='Der er behov')).to_be_disabled()
+                     display.locator('#tabletFilters [data-person-id=""]').click()
+                     display_context.set_offline(False);display.locator('#tabletStatus').get_by_role('button',name='Opdat\u00e9r',exact=True).click()
+diff --git a/tests/status_board.test.js b/tests/status_board.test.js
+index b88eeca..6ddb19e 100644
+--- a/tests/status_board.test.js
++++ b/tests/status_board.test.js
+@@ -64,3 +64,50 @@ test('actual tablet startup declares its status controller and reaches the first
+  assert.doesNotThrow(()=>vm.runInNewContext(fs.readFileSync('web/tablet.js','utf8'),context));
+  assert.equal(loads,1);assert.equal(watchers,1);
+ });
++
++test('real badge rendering hides all stale counts and restores fresh counts after reconnect',()=>{
++ const vm=require('node:vm');
++ function element(tag,text=''){
++  return {tagName:tag,ownText:text,children:[],attributes:{},parent:null,className:'',title:'',
++   get textContent(){return this.ownText+this.children.map(c=>c.textContent).join('')},
++   set textContent(value){this.ownText=String(value);this.children=[]},
++   setAttribute(key,value){this.attributes[key]=String(value)},
++   getAttribute(key){return this.attributes[key]??null},
++   removeAttribute(key){delete this.attributes[key];if(key==='title')this.title=''},
++   appendChild(child){child.parent=this;this.children.push(child);return child},
++   remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this)},
++   querySelector(selector){return this.children.find(c=>selector==='.status-filter-count'&&c.className.includes('status-filter-count'))||null},
++  };
++ }
++ const all=element('button','Alle');all.setAttribute('data-person-id','');all.setAttribute('aria-label','Alle');
++ const person=element('button','Maja');person.setAttribute('data-person-id','a');person.setAttribute('aria-label','Maja');
++ const host={querySelectorAll:()=>[all,person]};
++ let today='2026-12-01',online=true;
++ const window={FamilyHubPlannerDates:{today:()=>today}};
++ const document={getElementById:()=>host,createElement:tag=>element(tag)};
++ vm.runInNewContext(fs.readFileSync('web/status-board.js','utf8'),{window,document});
++ const ui=window.FamilyHubStatusBoard.setup({hosts:[],filterHosts:['filters'],isOnline:()=>online});
++ const data={...board,today};
++ ui.setBoard(data);
++ assert.equal(all.querySelector('.status-filter-count').textContent,'3!1');
++ assert.equal(person.querySelector('.status-filter-count').textContent,'2!1');
++ online=false;ui.stale('Offline');
++ function assertUnknown(){
++  for(const b of [all,person]){
++   const badge=b.querySelector('.status-filter-count');
++   assert.equal(badge.textContent,'?');assert.equal(badge.children.length,0);
++   assert.doesNotMatch(badge.className,/overdue/);assert.match(b.title,/Status ukendt/);
++   assert.doesNotMatch(b.title,/\d/);
++  }
++ }
++ assertUnknown();
++ ui.decorate('filters');assertUnknown(); // Changing a person filter cannot restore stale counts.
++ ui.setBoard(data);assertUnknown(); // An offline response is not a fresh status.
++ online=true;ui.setBoard(data);
++ assert.equal(all.querySelector('.status-filter-count').textContent,'3!1');
++ today='2026-12-02';ui.render();assertUnknown(); // A suspended page resumes on a different day.
++ ui.setBoard({...data,today,totals:{...data.totals,open:0,overdue:0}});
++ assert.equal(all.querySelector('.status-filter-count').textContent,'\u2713');
++ ui.clear();
++ for(const b of [all,person]){assert.equal(b.querySelector('.status-filter-count'),null);assert.equal(b.title,'')}
++});
+diff --git a/web/status-board.js b/web/status-board.js
+index c09655c..379a780 100644
+--- a/web/status-board.js
++++ b/web/status-board.js
+@@ -71,7 +71,25 @@
+    }
+    if(focusKey){Array.from(host.querySelectorAll('[data-status-focus]')).some(function(el){if(el.getAttribute('data-status-focus')===focusKey){el.focus({preventScroll:true});return true}return false})}
+   }
+-  function decorate(hostID){var host=$(hostID);if(!host)return;Array.from(host.querySelectorAll('[data-person-id]')).forEach(function(b){var old=b.querySelector('.status-filter-count');if(old)old.remove();if(!board)return;var ct=countFor(board,b.getAttribute('data-person-id')),text=current()?(ct.open?String(ct.open):'\u2713'):'?',badge=n('span',text,'status-filter-count'+(ct.overdue?' overdue':''));badge.setAttribute('aria-hidden','true');if(ct.overdue)badge.appendChild(n('small','!'+ct.overdue));b.appendChild(badge);b.title=(b.getAttribute('aria-label')||'')+' \u00b7 '+ct.open+' \u00e5bne i dag, heraf '+ct.overdue+' forsinkede'+(!current()?' (tal kan v\u00e6re for\u00e6ldede)':'')})}
++  function decorate(hostID){
++   var host=$(hostID);if(!host)return;
++   var live=current();
++   Array.from(host.querySelectorAll('[data-person-id]')).forEach(function(b){
++    var old=b.querySelector('.status-filter-count');if(old)old.remove();
++    if(!board){b.removeAttribute('title');return}
++    var ct=countFor(board,b.getAttribute('data-person-id'));
++    var text=live?(ct.open?String(ct.open):'\u2713'):'?';
++    // Unknown status applies to every counter, including the overdue subset.
++    // Never leave yesterday's overdue number attached to an offline badge.
++    var badge=n('span',text,'status-filter-count'+(live&&ct.overdue?' overdue':''));
++    badge.setAttribute('aria-hidden','true');
++    if(live&&ct.overdue)badge.appendChild(n('small','!'+ct.overdue));
++    b.appendChild(badge);
++    b.title=(b.getAttribute('aria-label')||'')+' \u00b7 '+(live?
++     ct.open+' \u00e5bne i dag, heraf '+ct.overdue+' forsinkede':
++     'Status ukendt \u2013 visningen skal opdateres');
++   });
++  }
+   function render(){(c.hosts||[]).forEach(renderHost);(c.filterHosts||[]).forEach(decorate)}
+   return {setBoard:function(b){board=b||null;fresh=!!b;staleText='';render()},render:render,decorate:decorate,stale:function(text){fresh=false;staleText=text||'';render()},clear:function(){board=null;fresh=false;notice='';states={};render()},getBoard:function(){return board}};
+  }
