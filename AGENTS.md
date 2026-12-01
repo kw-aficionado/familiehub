@@ -77,3 +77,9 @@
 - Tablet can_needs is a separate opt-in scope, not implied by can_complete/can_followup. No tablet adult actions or audit reads; check revocation before receipt replay.
 - Reuse existing refreshes, keep status task-only and batch task reads. Do not add a per-person request, continuous blink, high-frequency polling or automatic AI dependency.
 - See docs/STATUS-NEEDS.md; run status_needs_test.go, tests/status_board.test.js and scripts/test-status-browser.py with disposable data.
+
+## Keep the original day layout
+- Statistics is a separate #statistik page (ordinary app and paired tablet). Never put the large status board or a second set of person buttons back above the calendar or tasks.
+- Existing name filters show exactly one small numeric count. Preserve their geometry, person dots, filtering and accessible labels. Overdue details belong in Statistics/tooltips, not a second badge, checkmark or blinking animation.
+- Keep event person tints in both light and dark themes. Do not blanket-override dark event colours with a single background.
+- Moving between Statistics and the day view must retain dates, filters and device grants, and must not trigger calendar fetches or new polling. Render the detailed board only when its page is visited.

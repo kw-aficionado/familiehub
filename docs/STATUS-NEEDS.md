@@ -2,11 +2,22 @@
 
 ## Status i dag
 
-Forsiden, Opgaver og den parrede `/tablet` viser **Status i dag**. Tallene
-følger altid den aktuelle dato i Europe/Copenhagen, også når kalenderen viser
-en anden dag. Personfilteret afgrænser både tallene og de tilhørende kort.
-Tryk på et tal for at åbne den præcise liste. Der vises 30 kort ad gangen;
-**Vis flere** udvider listen uden nye netværkskald.
+Vælg **Statistik** i hovednavigationen eller i topbjælken på en parret
+`/tablet`. Statistik har sin egen side, `#statistik`; browserens tilbageknap
+og direkte genåbning virker. Tabletten har **Tilbage til dagen**. Skift mellem
+sider ændrer ikke den valgte kalenderdato, ugevisning, personfiltre eller adgang.
+Den almindelige apps Statistik har sit eget personfilter.
+
+Kalenderen ligger igen direkte under de eksisterende navneknapper. Hverken
+Kalender eller Opgaver viser den store statusboks eller en ekstra personoversigt.
+Navneknapperne har kun ét lille tal, uden blink, ekstra forsinkelsestal eller
+flueben. Farveprikkerne bevares; tabletknapperne har også personernes farver.
+Mørkt tema overskriver ikke længere alle aftalekorts baggrunde med samme farve.
+
+Tallene følger altid den aktuelle dato i Europe/Copenhagen. På Statistik afgrænser
+personfilteret både tallene og de tilhørende kort. Tryk på et tal for at åbne
+den præcise liste. Der vises 30 kort ad gangen; **Vis flere** udvider listen uden
+nye netværkskald. De store kort renderes først, når Statistik besøges.
 
 - **Åbne nu**: dagens uafsluttede planlagte forekomster, synlige restopgaver
   og aktiverede behovsopgaver. En ugeopgave tælles én gang, ikke syv gange.
@@ -24,10 +35,10 @@ ikke en ny bunke arbejde. Oprindelig ansvarlig for restopgaver bevares.
 Tidligere restopgaver kræver fortsat aktiv **Restopgaver og opfølgning**;
 statusboardet aktiverer ikke bagudrettet opfølgning automatisk.
 
-Navneknapperne får et fast tal og en separat forsinkelsesmarkering. Et flueben
-betyder ingen åbne opgaver. Der er intet vedvarende blink. Ved fejl, offline
-eller en forældet dato vises et spørgsmålstegn og en tekst; gamle tal
-bliver ikke til falske nuller. Afkrydsning kræver en frisk status.
+Navneknappernes tal er antallet af åbne opgaver nu, inklusive forsinkede;
+`0` betyder ingen åbne opgaver. Hjælpetekst og skærmlæsertekst angiver også
+antallet af forsinkede. Ved fejl, offline eller en forældet dato vises `?`;
+gamle tal bliver ikke til falske nuller. Afkrydsning kræver en frisk status.
 
 ## Opret en behovsopgave
 
@@ -37,7 +48,7 @@ startdato, ugegrænse, bytteinterval, frist i timer og arbejdsbyrde pr. udførel
 Én deltager giver fast ansvar. Flere deltagere bytter hver 1., 2. eller 4. uge.
 Forhåndsvisningen viser de næste fire uger; godkend først derefter.
 
-En behovsopgave er **ikke** en daglig pligt. Under **Ved behov** vises den
+En behovsopgave er **ikke** en daglig pligt. På **Statistik → Ved behov** vises den
 aktuelle ansvarlige og **Afventer behov**. **Tjekket – intet behov** registrerer
 et tjek, men hverken skaber eller afslutter arbejde. Tjekket er frivilligt;
 der er ingen ekstra daglig tjekpligt eller automatisk sensor i denne version.
@@ -98,7 +109,7 @@ opgaveplaner, forbindelser, sessionsnøgle og familiedata skal bevares.
 Der er ingen automatisk omkonvertering, eksterne notifikationer, sensoraktivering
 eller nye Hermes/MCP-rettigheder. Det eksisterende voksenoverblik er fortsat
 for de planlagte opgavers historik; behovsarbejde har sin egen revisionshistorik.
-Versionsfooteren er synlig på Kalender, Opgaver, Indstillinger og tablet.
+Versionsfooteren er synlig på Kalender, Opgaver, Statistik, Indstillinger og tablet.
 
 ## Test
 

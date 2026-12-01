@@ -67,12 +67,20 @@ Alle sektioner i Indstillinger kan foldes sammen. **Fold alle sammen** og **Åbn
 
 ### Statusboard og opgaver ved behov
 
-**Status i dag** på forsiden, Opgaver og tablet viser åbne opgaver,
-heraf forsinkede, afsluttede på listen og udskudte opgaver. Tryk på et tal
-for at åbne den tilsvarende liste. Navnefiltre har faste tællere uden blink.
+**Statistik** er en separat side i hovednavigationen. Her vises dagens
+åbne opgaver, heraf forsinkede, afsluttede på listen og udskudte opgaver.
+Tryk på et tal for at åbne den tilsvarende liste. På en parret tablet bruges
+**Statistik** i topbjælken; **Tilbage til dagen** gendanner dagsvisningen.
+
+Kalender og Opgaver beholder deres oprindelige layout, uden en stor statusboks
+eller en ekstra række personknapper. Der er kun ét lille tal ved de eksisterende
+navnefiltre. Personernes farveprikker bevares, og aftalekortenes personfarver
+vises også i mørkt tema. Forsinkelsesdetaljer findes i Statistik og knappens
+hjælpetekst, ikke som et ekstra tal ved navnet. Ingen blink.
+
 Ugeopgaver tælles én gang; fremtidige opgaver og gamle rutineafkrydsninger
 bliver ikke til ekstra åbent arbejde. Ved forbindelsesfejl vises usikker status,
-ikke falske nuller. Versionsfooteren vises også på Opgaver, Indstillinger og tablet.
+ikke falske nuller. Versionsfooteren er synlig på alle sider og tablet.
 
 Under **Indstillinger → Behovsopgaver** kan administratoren fordele ansvar
 for fx opvaskemaskinen uden en obligatorisk daglig opgave. **Der er behov**

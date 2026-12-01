@@ -1,7 +1,7 @@
 /* FamilieHub: zero-dependency, iPadOS 15-compatible frontend. */
 (function () {
   'use strict';
-  var S = {csrf:'', account:null, accounts:[], view:'day', weekStart:1, focus:familyToday(), filter:'', people:[], events:[], tasks:[], templates:[], allTasks:[], settingsOpen:false, settingsTab:'templates', settingsQuery:'', page:'kalender', taskPeriod:'today', taskFocus:familyToday(), taskFilter:'', taskStatus:'all', weekEntries:[], todayEvents:[], todayDate:'', loading:0, taskLoading:0, socket:null};
+  var S = {csrf:'', account:null, accounts:[], view:'day', weekStart:1, focus:familyToday(), filter:'', people:[], events:[], tasks:[], templates:[], allTasks:[], settingsOpen:false, settingsTab:'templates', settingsQuery:'', page:'kalender', taskPeriod:'today', taskFocus:familyToday(), taskFilter:'', statsFilter:'', taskStatus:'all', weekEntries:[], todayEvents:[], todayDate:'', loading:0, taskLoading:0, socket:null};
   var planningTools=null,tabletTools=null,followupTools=null,dayRollover=null,statusTools=null,needsAdmin=null;
   var $ = function(id){return document.getElementById(id)};
   function el(tag,props,text){var x=document.createElement(tag);if(props)Object.keys(props).forEach(function(k){x.setAttribute(k,props[k])});if(text!==undefined)x.textContent=text;return x}
@@ -108,7 +108,7 @@
     var r=range();$('currentDate').textContent=formatDate(S.focus,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
     $('viewTitle').textContent=S.view==='week'?('Ugeoverblik · '+formatDate(r.start,{day:'numeric',month:'short'})+' – '+formatDate(addDays(r.start,6),{day:'numeric',month:'short',year:'numeric'})):'Dagsoverblik';
     $('taskDate').textContent='Opgaver for '+formatDate(S.focus,{weekday:'long',day:'numeric',month:'long'});
-    renderFilters();renderCalendar();renderTasks();renderToday();if(statusTools)statusTools.render();if(typeof followupTools!=='undefined'&&followupTools)followupTools.render();
+    renderFilters();renderCalendar();renderTasks();renderToday();if(S.page==='statistik')renderStatistics();if(statusTools)statusTools.render();if(typeof followupTools!=='undefined'&&followupTools)followupTools.render();
   }
   function weekNumber(date){var d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));var start=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil((((d-start)/86400000)+1)/7)}
   function renderFilters(){var root=$('peopleFilters');root.replaceChildren();var all=el('button',{'class':'chip'+(!S.filter?' selected':''),'type':'button'},'Alle');all.setAttribute('data-person-id','');all.setAttribute('aria-label','Alle');all.addEventListener('click',function(){S.filter='';render()});root.appendChild(all);
@@ -121,6 +121,8 @@
     var colors=colorsOf(ev);
     node.style.setProperty('--event-stripe',stripeOf(colors));
     node.style.backgroundColor=tint(colors[0],0.09);
+    node.style.setProperty('--event-dark-tint',tint(colors[0],0.22));
+    node.style.setProperty('--event-dark-hover',tint(colors[0],0.30));
     var meta=el('span',{'class':'event-meta'});
     meta.appendChild(el('span',{'class':'event-time'},window.FamilyHubEventTime.range(ev)));
     if(ev.external)meta.appendChild(el('span',{'class':'external-symbol','aria-label':'Ekstern kalender'},'↗'));
@@ -237,11 +239,11 @@
   function syncPage(){
     if(!S.csrf)return;
     var page=(location.hash||'#kalender').substring(1).toLowerCase();
-    if(['kalender','opgaver','indstillinger'].indexOf(page)===-1)page='kalender';
+    if(['kalender','opgaver','statistik','indstillinger'].indexOf(page)===-1)page='kalender';
     S.page=page;
     S.settingsOpen=page==='indstillinger';
-    ['dashboardView','tasksPage','settingsPage'].forEach(function(id){
-      var desired={dashboardView:'kalender',tasksPage:'opgaver',settingsPage:'indstillinger'}[id];
+    ['dashboardView','tasksPage','statisticsPage','settingsPage'].forEach(function(id){
+      var desired={dashboardView:'kalender',tasksPage:'opgaver',statisticsPage:'statistik',settingsPage:'indstillinger'}[id];
       if(page===desired)show(id);else hide(id);
     });
     document.querySelectorAll('.main-tab').forEach(function(link){
@@ -249,6 +251,7 @@
       link.classList.toggle('active',active);
       if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
     });
+    if(page==='statistik')renderStatistics();
     if(page==='opgaver')loadTasksPage().catch(function(err){$('tasksPageList').replaceChildren(el('p',{'class':'error'},'Kunne ikke hente opgaver: '+err.message))});
     if(page==='indstillinger'){if(tabletTools)tabletTools.refresh();if(planningTools)planningTools.refresh();refreshSettingsData().catch(function(err){$('settingsList').replaceChildren(el('p',{'class':'error'},'Kunne ikke hente arkivet: '+err.message))});loadCalendarOwners();renderAccountSettings();loadAISettings();loadDirectCalendars();loadEmailSettings();loadPushSettings()}
   }
@@ -288,6 +291,17 @@
       chip.addEventListener('click',function(){S.taskFilter=S.taskFilter===p.id?'':p.id;renderTasksPage()});
       root.appendChild(chip);
     });
+  }
+  function renderStatistics(){
+    var root=$('statisticsPeopleFilters');root.replaceChildren();
+    if(S.statsFilter&&!member(S.statsFilter))S.statsFilter='';
+    [{id:'',name:'Alle'}].concat(S.people).forEach(function(person){
+      var b=el('button',{'type':'button','class':'chip'+(S.statsFilter===person.id?' selected':''),'data-person-id':person.id,'aria-label':person.name,'aria-pressed':String(S.statsFilter===person.id)});
+      if(person.id){var dot=el('i',{'class':'dot','aria-hidden':'true'});dot.style.background=person.color;b.appendChild(dot)}
+      b.appendChild(document.createTextNode(person.name));
+      b.addEventListener('click',function(){S.statsFilter=person.id;renderStatistics()});root.appendChild(b);
+    });
+    if(statusTools)statusTools.render();
   }
   function taskDisplayDate(day){return formatDate(new Date(day+'T12:00:00'),{weekday:'short',day:'numeric',month:'short'})}
   function renderTasksPage(){
@@ -1042,9 +1056,8 @@
   planningTools=window.FamilyHubPlanningTools.setup({S:S,$:$,el:el,esc:esc,api:api,nameOf:nameOf,repeatLabel:repeatLabel,isAdmin:accountIsAdmin,openModal:openModal,closeModal:closeModal,receipt:showSavedPlannerPlan,load:load});
   tabletTools=window.FamilyHubTablets.setup({S:S,$:$,el:el,esc:esc,api:api,isAdmin:accountIsAdmin,openModal:openModal,closeModal:closeModal});
   needsAdmin=window.FamilyHubNeedsAdmin.setup({S:S,esc:esc,api:api,nameOf:nameOf,isAdmin:accountIsAdmin,openModal:openModal,closeModal:closeModal,refresh:function(){return followupTools.refresh()}});
-  statusTools=window.FamilyHubStatusBoard.setup({hosts:['homeStatus','tasksStatus'],filterHosts:['peopleFilters','taskPeopleFilters'],api:api,nameOf:nameOf,isAdmin:accountIsAdmin,
-    filter:function(id){return id==='tasksStatus'?S.taskFilter:S.filter},
-    setFilter:function(id,host){if(host==='tasksStatus'){S.taskFilter=id;renderTasksPage()}else{S.filter=id;render()}},
+  statusTools=window.FamilyHubStatusBoard.setup({hosts:['statisticsStatus'],filterHosts:['peopleFilters','taskPeopleFilters','statisticsPeopleFilters'],api:api,nameOf:nameOf,colorOf:colorOf,isAdmin:accountIsAdmin,
+    isVisible:function(){return S.page==='statistik'},filter:function(){return S.statsFilter},
     canAct:function(item){return item.kind==='task'||item.kind==='idle'||accountIsAdmin()||!!(S.account&&S.account.person_id&&S.account.person_id===item.assigned_to)},
     reviewNeed:function(item){needsAdmin.review(item)},refresh:function(){return followupTools.refresh()}});
   followupTools=window.FamilyHubFollowup.setup({onBoard:function(b){statusTools.setBoard(b.status_board);needsAdmin.setBoard(b.status_board);renderTasks();if(S.page==='opgaver')renderTasksPage()},onBoardError:function(e){statusTools.stale('Status kunne ikke opdateres: '+e.message)},onClear:function(){statusTools.clear();needsAdmin.clear()},S:S,esc:esc,api:api,nameOf:nameOf,isAdmin:accountIsAdmin,openModal:openModal,closeModal:closeModal,afterChange:async function(){await load();if(S.page==='opgaver')await loadTasksPage()}});

@@ -51,7 +51,11 @@ test('both entrypoints load status code before the app and have board hosts',()=
  const home=fs.readFileSync('web/index.html','utf8'),tablet=fs.readFileSync('web/tablet.html','utf8');
  assert.ok(home.indexOf('/status-board.js')<home.indexOf('/app.js'));
  assert.ok(tablet.indexOf('/status-board.js')<tablet.indexOf('/tablet.js'));
- assert.match(home,/id="homeStatus"/);assert.match(home,/id="tasksStatus"/);assert.match(tablet,/id="tabletStatus"/);
+ assert.doesNotMatch(home,/id="(?:homeStatus|tasksStatus)"/);
+ assert.match(home,/data-page="statistik" href="#statistik"/);
+ assert.ok(home.indexOf('id="statisticsPage"')<home.indexOf('id="statisticsStatus"'));
+ assert.ok(tablet.indexOf('id="tabletStatisticsPage"')<tablet.indexOf('id="tabletStatus"'));
+ assert.match(tablet,/id="tabletDayPage"/);assert.match(tablet,/id="tabletPageLink"/);
  assert.match(tablet,/id="tabletBuild"/);
 });
 
@@ -89,8 +93,11 @@ test('real badge rendering hides all stale counts and restores fresh counts afte
  const ui=window.FamilyHubStatusBoard.setup({hosts:[],filterHosts:['filters'],isOnline:()=>online});
  const data={...board,today};
  ui.setBoard(data);
- assert.equal(all.querySelector('.status-filter-count').textContent,'3!1');
- assert.equal(person.querySelector('.status-filter-count').textContent,'2!1');
+ assert.equal(all.querySelector('.status-filter-count').textContent,'3');
+ assert.equal(person.querySelector('.status-filter-count').textContent,'2');
+ assert.equal(person.querySelector('.status-filter-count').children.length,0);
+ assert.equal(person.getAttribute('aria-label'),'Maja \u00b7 2 \u00e5bne i dag, heraf 1 forsinkede');
+ ui.render();assert.equal(person.getAttribute('aria-label'),'Maja \u00b7 2 \u00e5bne i dag, heraf 1 forsinkede');
  online=false;ui.stale('Offline');
  function assertUnknown(){
   for(const b of [all,person]){
@@ -104,10 +111,10 @@ test('real badge rendering hides all stale counts and restores fresh counts afte
  ui.decorate('filters');assertUnknown(); // Changing a person filter cannot restore stale counts.
  ui.setBoard(data);assertUnknown(); // An offline response is not a fresh status.
  online=true;ui.setBoard(data);
- assert.equal(all.querySelector('.status-filter-count').textContent,'3!1');
+ assert.equal(all.querySelector('.status-filter-count').textContent,'3');
  today='2026-12-02';ui.render();assertUnknown(); // A suspended page resumes on a different day.
  ui.setBoard({...data,today,totals:{...data.totals,open:0,overdue:0}});
- assert.equal(all.querySelector('.status-filter-count').textContent,'\u2713');
+ assert.equal(all.querySelector('.status-filter-count').textContent,'0');
  ui.clear();
  for(const b of [all,person]){assert.equal(b.querySelector('.status-filter-count'),null);assert.equal(b.title,'')}
 });
@@ -120,12 +127,14 @@ test('cleared status renders again after login even when the data is unchanged',
    appendChild(child){this.children.push(child);return child},replaceChildren(){this.children=[]},
    setAttribute(){},addEventListener(){},querySelectorAll:()=>[],contains:()=>false};
  }
+ let pageVisible=true;
  const host=element(),window={FamilyHubPlannerDates:{today:()=> '2026-12-01'}};
  const document={getElementById:()=>host,createElement:()=>element(),activeElement:null};
  vm.runInNewContext(fs.readFileSync('web/status-board.js','utf8'),{window,document,Intl,Date});
- const ui=window.FamilyHubStatusBoard.setup({hosts:['board'],filterHosts:[],filter:()=>'',nameOf:()=> 'Family'});
+ const ui=window.FamilyHubStatusBoard.setup({hosts:['board'],filterHosts:[],isVisible:()=>pageVisible,filter:()=>'',nameOf:()=> 'Family'});
  const data={today:'2026-12-01',items:[],people:[],totals:{open:0,overdue:0,done:0,later:0},needs:{series:[],occurrences:[]}};
- ui.setBoard(data);const initial=host.children.length;assert.ok(initial>0);
+ pageVisible=false;ui.setBoard(data);assert.equal(host.children.length,0,'Hidden statistics must not render large lists');
+ pageVisible=true;ui.render();const initial=host.children.length;assert.ok(initial>0);
  ui.clear();assert.equal(host.children.length,0);assert.equal(host.classList.contains('hidden'),true);
  ui.setBoard(data);assert.equal(host.classList.contains('hidden'),false);assert.equal(host.children.length,initial);
 });
