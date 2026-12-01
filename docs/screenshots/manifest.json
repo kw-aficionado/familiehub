@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "captured_at": "2026-12-01T15:50:05.203851+00:00",
+  "captured_at": "2026-12-01T20:12:09.873710+00:00",
   "fixture_date": "2026-12-01",
   "timezone": "Europe/Copenhagen",
   "fixture_kind": "fictional family in a new temporary SQLite database",
@@ -24,7 +24,7 @@
     "direct_calendars_test.go": "31677529916b47ae3ffe29ccb63753819a7b858df7e62e6a3cdcd89f08495876",
     "email_notifications.go": "300d6a807fe508276bd987c79fd1c63f87f2472e4758f58b6533a2e73f6ce2a6",
     "email_notifications_test.go": "d1d9e7da63e590d3b3e95eee0488336c31e38c7e554380d8c632ad623961140d",
-    "followup.go": "5cced2a492358edb57b8e3cb16c68f03695ff6d268a5d259179dcbddbba5af22",
+    "followup.go": "07bd855cfe86c4b4bcd550b90ac03f6125e32fdb73c13dc4e2e38bf5e0ef3c48",
     "followup_test.go": "d532f84e046c110e9825d990fdc88732bbbe2c10e3e63227317cdc2c5d0de713",
     "fonts_test.go": "f1ed8926218999b82194e6c6e36b526d6975a1c7ac2b7bfb369ae7ad78740a41",
     "integrations.go": "4948ec93bc9f015dce3f6f8aaf6fa1dd965944737a811f4cea3d9945e0c7c123",
@@ -34,13 +34,14 @@
     "internal/mcpaccess/server_test.go": "34c885a9a82aa6da34162cc3473f776497aada5fd442ea339d62d31c7e4a7608",
     "internal/mcpaccess/start_date_test.go": "6088c7b5d31074b8f97909e68283c159965b423628689d5f7710814ed135b3c2",
     "internal/mcpaccess/tools.go": "8f59d0e93c038c6ea94dc5a41a36f641568e00f0c63aa33db3d5f4c75f3f6483",
-    "internal/store/sqlite.go": "1c340fe0e107973c65b5cd0d22afcc61b8188190f290a45da8b4a92d48f88598",
+    "internal/store/sqlite.go": "2ea4bec85d2dad0f58dbf41db4b3f9b033b47856bfede7a0169f6199d973a63a",
     "internal/store/transaction.go": "e56bed4c5d0754f261670b1d02caaef1f5f26191094762c221b6fe3c64dd9fef",
     "login_compatibility_test.go": "d592f93c1883445c49c3e60d120788ad4a19766c82cff990cdc77bb323eaafc6",
-    "main.go": "17281ad460149453390133f0814dae011c8761d7fc1856e804c792861a27ea28",
+    "main.go": "623d78c9ba730057351933792b55020bad1f81777f67e74cba0ccf6e30d51320",
     "main_test.go": "c354a29c5d39ee5a0797e94244c2e739ada9f0c2a287c809c00b79f94ba9b7af",
     "mcp_integration.go": "f0824409a395fb00709121b6470cfc7061578d1b181673ec98a04323aa779555",
     "mcp_integration_test.go": "fa21890321b5f3509abb091bab84e9d4b098baa980dc8374eff7c82764df19ba",
+    "needs.go": "74686acea1e0f0a60dfa2da7fd75c9f1c8939725726d3f4fedab0e45aeda9dfb",
     "plan_persistence.go": "3318962eb672199a9067be11904c156ad971010ba4f8e97c90c00765389eb537",
     "planner.go": "40dc6ca3b9e0d895025d5e9ff67dacc3e0c1edf0e19210aa2f5148d5f7902687",
     "planner_start_date.go": "fb904105006a2e7a9e2166543a482580ce3ec227d5d3598a96c353cb1307d844",
@@ -51,126 +52,140 @@
     "quickstart.go": "947d94d0aec1ec79758a18cb332b7545ccfeb43cb74e7ab2257df3ed4bc93516",
     "quickstart_test.go": "3ca1bfd128ab833d15534eb31d6c2fba6847d61d88f2ca8f599c29e969f01a83",
     "schedule.go": "ec8c3ea87e7c193a41029b8b35709fe483679bf6aa14a5135784e1768183f232",
-    "tablets.go": "4c1e478bbddbf3db47a5a85d6ea83e0a5e1b9123f40a35442e8bdcfb1bf90814",
+    "status_board.go": "5ce72d2b6c9fe447df4bfdb1dc80d85e8e993c94aaa5294d3854b177764c86e8",
+    "status_needs_test.go": "1ab1c329e7e8fb10fe05ced1f59041804a96761cb49a5d2689d7469fe06dc125",
+    "tablets.go": "a7ca84fce3ed13d36a293d27fd9c610fcb2840157eed80c8acf407db7672cbc4",
     "tablets_test.go": "30b2cce1369ee23883572db7c96097c02d5ed30aa93de158a5b07dd30c22fd1f",
     "task_completion.go": "84dbe27dc52af7b923a95a29aeaf87e3e3f654ff6f6885cb4969a904424c1809",
-    "web/app.js": "1ab1ec3b1a5c7a12becd82ba9b9d3d739a0687bb7fd676e21fd88fd107b1e20b",
+    "web/app.js": "0939075959d8add4184f3a1bdbdcf8b9550d32288e666e13991fe9cae20654ec",
     "web/apple-touch-icon.png": "a78732e32b55886e477ccfb3c6c1e1b0f22785fb7a44830649decbf68555b5aa",
     "web/day-rollover.js": "b01c5bdef52da9519e2359f96ce0faed5382e17d93fe5263e72409d5fcec7dec",
     "web/event-time.js": "e9cdc015f343104bd634d5da9c458afd53421f5101d2bbb931d58ce5f08e4f44",
     "web/favicon.ico": "18304a300797311175ff87ce2df6b3b251a23293e22a6d16916092a6efa6ecfc",
-    "web/followup-ui.js": "bdfd34ef6e7f581e02a89f387e45a70bdddb729d18e72876dd14319995443db8",
+    "web/followup-ui.js": "c0bef6c5a90fcb088f41aa61e0acbeebab4ef06cb3b2b60cd01231f4d2220782",
     "web/fonts/Inter-LICENSE.txt": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
     "web/fonts/README.md": "42eb4992999ce26105758b4f982e65094e6d692c7c647c905076d50750851ea7",
     "web/fonts/inter-v4.1-693b77d4.woff2": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
     "web/icon.svg": "73f5d01c8a70e6cf7d28baa5eb0fbd8a96d62c23ae24abf10b38801e3e0e73a4",
-    "web/index.html": "8c99deb3c131dec8a647f00074a7d9c2460ec0a71658e0c879b01b7856f07983",
+    "web/index.html": "c8ca72275d9585721a96835cf11980d00e83234bed92260aaed26dbb931ffd2d",
     "web/login-wait.js": "aa708c764dfafb3edc90bca2c5cf32c16a1c5cda8c85fac4d69cf1aa008b08c1",
     "web/manifest.webmanifest": "faf08f3ec4a1fe91ba8e01fd2fc35581aeccc2cd1d0276059531acaa14142fb4",
     "web/mcp-ui.css": "7fa0cee3701987c79cca7e67ce077584b22b071ae105de00c5216d9302e323ae",
     "web/mcp-ui.js": "52b0f32b20c86aae5b3fc15a5f5ea39c9fd71e7066bf90cc919d22bbe0c19f06",
+    "web/needs-admin.js": "e7299e7e7c5f002206f444289d9ed84300ce0119a64d376775bdf28edc0aea1b",
     "web/planner-dates.js": "7ada02f13d3162b3dff127fb7939f4283d6ba5a481bd741cb897a514ee713453",
     "web/planning-tools.js": "62be0af8939dfd937dce6c3bc2da8b56bac5eed386c2d237dbefa67d7bd19176",
     "web/saver-schedule.js": "adb174e03af1a5759f9a35fc862fc62bff3d111d4807dc61b85a879104ecd365",
     "web/settings-folders.js": "739328a2e990b1faadb7499a640e14478d6f6c9da8e83bbdf9292759e6c1f8ad",
-    "web/style.css": "e6241782f6ae8518fb09008c89bb3f1327552aea13d7b0477ba88c6026d4b342",
+    "web/status-board.js": "a10509776c9b56f9e27e0fdccb552b20b9468ec8c952bacc0608509307e413fb",
+    "web/style.css": "38d780cefabe71704b21c2839d2c2c1234acdf8485bdfc87075afc6bd161c496",
     "web/sw.js": "54a6e13ebeca4b9a459955059ae205e7ede64a8dcfb278dedee6a14f7f8f7938",
-    "web/tablet-admin.js": "b33c928371da92dd9e4ad7d50d68238c11ea5def2f8b7c5f74b9763ab66e2fc7",
+    "web/tablet-admin.js": "6fa217b754f785000c721ab263d6560ee4889fb4529639c9ac70c72e355dcf10",
     "web/tablet.css": "ebe27b7d9e467c4ca63207c0036e1758826ff70e2ad31f15814551855da30fe6",
-    "web/tablet.html": "f70e7911979bd3945f49a37149ba3cb9666717a3c45d6a40ff4bee96f4967b72",
-    "web/tablet.js": "c85cd684f387efb39ce2d49e7fdd67f0341da9ce328b1d1780e156aa33192ac5",
+    "web/tablet.html": "88a8da69cbfdafe4bc63b1a6195b2426f5fa87abbc9c2f94186a2ee27af97222",
+    "web/tablet.js": "721f108e13d1d92401d0ae0b0473d1e2a38e1b6cf90cb84f71cfe9f58ca53870",
     "web/tablet.webmanifest": "5d33b7111669d2f47d41f2605aabadf8b8ed19973cd9e436613e64c262819cac"
   },
   "images": {
     "kalender.webp": {
       "width": 1280,
       "height": 1000,
-      "sha256": "af9021a25e743e7a06175ec6c5cbcdfa82eea199851c02377e2db54d24462baf"
+      "sha256": "37f641e28e4b8576a2700cf3b10051877140d3ead90836935e5fdeb920615ae9"
     },
     "opgaver.webp": {
       "width": 1280,
-      "height": 1000,
-      "sha256": "24adfd00d0bc10164e9bed3b312e7abfd841a86d60a16d3cd79ed2f74c9f0ee4"
+      "height": 1294,
+      "sha256": "f84cf35ac7264d403c2088c570a40b1d6402ecb05ccd408679324323fe9eb30b"
     },
     "indstillinger.webp": {
       "width": 1280,
       "height": 1000,
-      "sha256": "287ed9fab4a663339e850eb4a3fd021123eac7752e000eeeef7f2dfa43816412"
+      "sha256": "7b50b4de5b2ff32c44b5745355b4e96ef8ead8da6b63d8fced47238d58d6a2fb"
     },
     "planlaegger.webp": {
       "width": 550,
       "height": 920,
-      "sha256": "a00ad251591dd69173d4faaf234bf6e6f3c71839a042e25c17f4d9e1a2910d1b"
+      "sha256": "090d69b813b35c9c7e1be0d9043c93b58bb45347bec72841315b1ff30e879731"
     },
     "planforslag.webp": {
       "width": 550,
       "height": 920,
-      "sha256": "aac5892069b9de319e3200f7bf4cd9537dfb9993e8746321112d9d6c2abb649a"
+      "sha256": "aac984f08bf6c95b69fe41e5102963756217f97176759dcb2b95d1c5028b66de"
     },
     "skaermindstillinger.webp": {
       "width": 516,
-      "height": 713,
-      "sha256": "9bac107f92f5239175157c6b093a98728c0f0a1b81ca9f72e8c3c8ef919761fb"
+      "height": 712,
+      "sha256": "5eb79ac017da61ee14cd4e6c0d0659dea83358a2cc3f1a9515bbd4bc7c3bf62b"
     },
     "skrifttype.webp": {
       "width": 516,
       "height": 737,
-      "sha256": "1a3fc6f0fc3061a6bcc6a3b463c44587ecfde8ea34c52f7b966f8e2c486d0b4a"
+      "sha256": "527390eec5a449ad579e482314d3e4376ed141073ba082f505ee8269bddafba2"
     },
     "quickstart.webp": {
       "width": 550,
       "height": 920,
-      "sha256": "1dbb9c7b854d4165b5a91bd5262bf4efc9a423e0e3a11a08324c4d75cdff75c5"
+      "sha256": "2a220b980f53a3585c80aa6fa70770acace3a5f2163c14a95b4ae7613c5cbde5"
     },
     "turnusforslag.webp": {
       "width": 550,
       "height": 920,
-      "sha256": "d435f4ed0c2f31724e8ce1a00f405e31604d4fedcb40d2095f505bff2efe2420"
+      "sha256": "d5410eeb17ec941611ea32efd2a857fc6317c9b06b67a8d0f105474d4a106c36"
     },
     "settings-folded.webp": {
       "width": 1280,
       "height": 1000,
-      "sha256": "817563bb0656f3160580db0a4b6f4d6266198ff56f53199d28c91a65370afb80"
+      "sha256": "2af05e4f7fd41c73db06a03c241dcfbc9da2d5abf53d5561d89bd43dc9c2df08"
     },
     "nattilstand.webp": {
       "width": 1280,
       "height": 1000,
-      "sha256": "e2305060ebfd7896635cf25a91ce61a0a6691b57f09ba6334e327e07f40e379a"
+      "sha256": "ab781b02e129bcba833abd9b3abe99087b19cf8c99dd4a87b5764b053c53e528"
     },
     "iphone.webp": {
       "width": 390,
       "height": 844,
-      "sha256": "13e73e0ff7ca2412f68dc82b2e2226658157395513665f184ec9abc4d5a93a6a"
+      "sha256": "32b754bf17b52506009b5ed84fbbbd73ba0495e1c2a4c2896bc189908ff20995"
     },
     "iphone-sondag.webp": {
       "width": 390,
       "height": 844,
-      "sha256": "8fca1a0a303969584514439c56f747875d8bad8ee3bfeda002fadba468a707bc"
+      "sha256": "95473e1457af69a696dd5ad0ada3df9172e454bcc03f2dabc7e6848aeb08ec38"
     },
     "tablet.webp": {
       "width": 1024,
       "height": 900,
-      "sha256": "b5c55ef1323c12b022566179b05ce59de85623c3c451425825d08dc64685744a"
+      "sha256": "b149f240e47cd3757c77fdc2c0a73a42de92f9caec179d96fd36e4a606d89c99"
     },
     "aftale-tider.webp": {
       "width": 550,
       "height": 236,
-      "sha256": "0287614a710962bfe84288a6fad5768a0685f7868e7d46108356670d7b91f049"
+      "sha256": "7ad00b6a8d01a5ef53269dfb7a3c0a0e33346f025640f6431ff853f73c46f162"
     },
     "tablets-settings.webp": {
       "width": 1050,
-      "height": 399,
-      "sha256": "5a23249c0f6782cf5d8a53fac7679f80dcafb15f1d7bb4f44be6fc9d51ac1ac8"
+      "height": 400,
+      "sha256": "715b097ebd7d32c6663442b3ef067d98d981f7010881807af319e1b7cbc3cd4d"
     },
     "restopgaver.webp": {
       "width": 1024,
       "height": 900,
-      "sha256": "af7de4bc269d9bcb2b7743e4fd7a1f018bc1010cf7a1657673cde120fbaffc28"
+      "sha256": "72c483bb28887c96e2a417d67b826db87dd0e2dd3959fa0a60e306b83d4b79af"
     },
     "opfoelgning.webp": {
       "width": 1050,
       "height": 524,
-      "sha256": "240ce2bc59d74960298569de2c1aa7fa4481aa6e1d10c64c6d29269c4c0242c5"
+      "sha256": "cb88e1e42bf13e87bde399ce961a6daf02c5802603ef94b1e10e8b91ac3de9e5"
+    },
+    "statusboard.webp": {
+      "width": 976,
+      "height": 1464,
+      "sha256": "9d517b4093c0e5529432df4eee91907e51a75ce76af5d1f30276be372625a446"
+    },
+    "behovsopgaver.webp": {
+      "width": 938,
+      "height": 171,
+      "sha256": "78c9f87969754da831c28082e1bcfe124cc9fc402358a2af292f3552a58b4e4d"
     }
   }
 }

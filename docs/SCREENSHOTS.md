@@ -85,3 +85,7 @@ isolerede optagelse. Ingen privat historik eller begrundelse bruges.
 Skrifttypevalget med Inter og den skrivebeskyttede aftaledialog optages som
 `skrifttype.webp` og `aftale-tider.webp`. Der bruges fortsat udelukkende fiktive
 data og en ny lokal database. Inter hentes fra samme lokale app-origin.
+
+Statusboardet (`statusboard.webp`) og afventende behov (`behovsopgaver.webp`)
+optages sidst i den samme isolerede demokørsel. Aktivering, tjek og ansvar
+bruger udelukkende fiktive personer og nye testdata.

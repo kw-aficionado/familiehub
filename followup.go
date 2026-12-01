@@ -52,6 +52,7 @@ type FollowupSummary struct {
 	Points   map[string]int `json:"points"`
 }
 type FollowupBoard struct {
+	Status      *TaskStatusBoard     `json:"status_board,omitempty"`
 	Settings    FollowupSettings     `json:"settings"`
 	Today       string               `json:"today"`
 	ReportFrom  string               `json:"report_from"`
@@ -366,7 +367,7 @@ func (a *App) followupRoutes() {
 func (a *App) followupGet(w http.ResponseWriter, r *http.Request) {
 	u, _ := a.accountIdentity(r)
 	var b FollowupBoard
-	e := a.db.Transaction(func(tx *store.Tx) error { var e error; b, e = followupBoardTx(tx, a.timeNow(), u.Admin); return e })
+	e := a.db.Transaction(func(tx *store.Tx) error { var e error; b, e = statusFollowupTx(tx, a.timeNow(), u.Admin); return e })
 	if e != nil {
 		planResponseError(w, e)
 		return

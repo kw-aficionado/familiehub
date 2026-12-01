@@ -227,6 +227,20 @@ def main() -> None:
                     page.locator("#followupRefreshBtn").click()
                     expect(page.locator("#followupReport .followup-summary")).to_have_count(2)
                     capture("opfoelgning.webp", locator="#followupPanel")
+                    # Needs are explicit demo fixtures created through the reviewed API.
+                    need_ids = []
+                    for title in ["Tjekke og fylde s\u00e6bedispenser", "Folde en portion rent vasket\u00f8j"]:
+                        draft = {"title": title, "members": [people[0]["id"], people[1]["id"]], "starter": people[0]["id"], "start_date": today.isoformat(), "week_start": 1, "rotate_weeks": 1, "deadline_hours": 12, "points": 3, "minutes": 15, "active": True}
+                        preview = api("/api/needs/preview", draft)
+                        saved = api("/api/needs/save", dict(draft, preview_hash=preview["hash"], request_id=secrets.token_hex(16), confirm=True))
+                        need_ids.append(saved["series_id"])
+                    api("/api/needs/action", {"series_id": need_ids[1], "version": 1, "action": "activate", "request_id": secrets.token_hex(16)})
+                    tablet_page.reload()
+                    expect(tablet_page.locator("#tabletStatus")).to_be_visible()
+                    tablet_page.locator('#tabletStatus [data-status-bucket="open"]').click()
+                    expect(tablet_page.locator('#tabletStatus [data-kind="need"]')).to_have_count(1)
+                    capture("statusboard.webp", target=tablet_page, locator="#tabletStatus")
+                    capture("behovsopgaver.webp", target=tablet_page, locator="#tabletStatus .status-needs")
                     tablet_context.close()
                     assert not errors, "Browser JavaScript errors: " + "; ".join(errors)
                     phone_context.close()

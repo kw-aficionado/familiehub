@@ -68,3 +68,12 @@
 - Excused and superseded are not completed. Legacy ticks without time are completed_unknown, not invented on-time performance.
 - Synchronize ledger writes, ticks, policies and retirement in the same transaction domain. Require version and idempotency checks for followup actions.
 - Do not silently enable notification delivery, tablet followup scope, or backfill before the chosen activation date.
+
+## Status board and needs-based work
+- Counts are based on current Copenhagen occurrences, never title-only deduplication. Overdue is a subset of open; deferred scheduled work is separate. Old missing routine ticks are history, not new work.
+- Needs responsibilities produce no obligation until explicitly activated. At most one open occurrence per series, protected by a database index, optimistic versions, actor-bound receipts and transactions.
+- Preserve original owner, deadline, effort and audit records through rotation, edits, pauses, reassignment and agreed deferral. No-need checks and cancellation are not completed work.
+- Retire old scheduled series only after explicit selection, reviewed preview and conflict checks in the same transaction. Do not silently convert tasks or remove completions.
+- Tablet can_needs is a separate opt-in scope, not implied by can_complete/can_followup. No tablet adult actions or audit reads; check revocation before receipt replay.
+- Reuse existing refreshes, keep status task-only and batch task reads. Do not add a per-person request, continuous blink, high-frequency polling or automatic AI dependency.
+- See docs/STATUS-NEEDS.md; run status_needs_test.go, tests/status_board.test.js and scripts/test-status-browser.py with disposable data.

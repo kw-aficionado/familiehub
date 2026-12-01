@@ -65,6 +65,26 @@ Eksempel: Vælg to børn til opvasken, det ene som startperson, daglig gentagels
 
 Alle sektioner i Indstillinger kan foldes sammen. **Fold alle sammen** og **Åbn alle sektioner** virker også med tastatur; valget huskes på enheden.
 
+### Statusboard og opgaver ved behov
+
+**Status i dag** på forsiden, Opgaver og tablet viser åbne opgaver,
+heraf forsinkede, afsluttede på listen og udskudte opgaver. Tryk på et tal
+for at åbne den tilsvarende liste. Navnefiltre har faste tællere uden blink.
+Ugeopgaver tælles én gang; fremtidige opgaver og gamle rutineafkrydsninger
+bliver ikke til ekstra åbent arbejde. Ved forbindelsesfejl vises usikker status,
+ikke falske nuller. Versionsfooteren vises også på Opgaver, Indstillinger og tablet.
+
+Under **Indstillinger → Behovsopgaver** kan administratoren fordele ansvar
+for fx opvaskemaskinen uden en obligatorisk daglig opgave. **Der er behov**
+aktiverer én forekomst med frist og ansvar. **Tjekket – intet behov** er ikke
+udført arbejde. Tabletbetjening kræver separat tilladelse. Eksisterende
+planlagte serier erstattes kun efter eksplicit valg, preview og godkendelse.
+Ingen nye faste pollingintervaller eller AI-kald. Se [regler og tests](docs/STATUS-NEEDS.md).
+
+![Statusboard med åbne og forsinkede opgaver](docs/screenshots/statusboard.webp)
+
+![Behovsopgaver med ansvar uden daglige dubletter](docs/screenshots/behovsopgaver.webp)
+
 ### Restopgaver og voksenoverblik
 
 **Indstillinger → Restopgaver og opfølgning** aktiveres bevidst fra en valgt dato.

@@ -20,6 +20,7 @@
 <script src="/login-wait.js?v=1" defer></script>
 <script src="/tablet-admin.js?v=1" defer></script>
 <script src="/followup-ui.js?v=1" defer></script>
+<script src="/status-board.js" defer></script><script src="/needs-admin.js" defer></script>
 <script src="/app.js?v=tablet-access-1" defer></script>
 </head>
 <body>
@@ -44,19 +45,21 @@
   <div class="date-navigation"><button id="prevBtn" class="icon-button" aria-label="Forrige">‹</button><button id="todayBtn" class="minor">I dag</button><button id="nextBtn" class="icon-button" aria-label="Næste">›</button></div>
  </nav>
  <section id="peopleFilters" class="filters" aria-label="Filtrer efter familiemedlem"></section>
+ <section id="homeStatus" class="status-board hidden" aria-label="Aktuel opgavestatus"></section>
  <section id="calendar" class="calendar" aria-label="Kalender"></section>
  <section id="homeFollowup" class="followup-panel hidden" aria-label="Restopgaver"></section>
  <section class="below">
   <article class="panel tasks-panel"><div class="panel-title"><div><h2>Opgaver</h2><p id="taskDate"></p></div><div class="panel-title-actions"><button type="button" class="text-button" id="showDayTasksBtn">Se alle dagens opgaver</button><button id="addTaskBtn" class="minor">+ Opgave</button></div></div><div id="taskList"></div><p id="taskPreviewCount" class="muted" aria-live="polite"></p></article>
   <article class="panel status-panel"><div class="panel-title"><h2>Familien i dag <small id="todayDateLabel" class="today-date-label"></small></h2><button id="settingsBtn" class="minor">Kalendere</button></div><div id="todayList"></div><p class="muted footnote">Personlige påmindelser sendes via Home Assistant, når det er konfigureret.</p></article>
  </section>
- <footer>FamilieHub · Europa/København · <span id="updated">Ikke opdateret</span><span id="buildVersion"></span></footer>
+
  </div>
  <section id="tasksPage" class="tasks-page hidden" aria-label="Opgaver">
    <div class="tasks-heading"><div><p class="eyebrow">FAMILIEHUB</p><h1>Opgaver</h1><p class="muted">Hvem gør hvad – i dag, denne uge og fremover.</p></div><button type="button" class="primary" id="tasksAddBtn">+ Opgave</button></div>
    <div class="task-toolbar"><div class="task-periods" role="group" aria-label="Tidsperiode"><button type="button" class="task-period active" data-period="today">Dagens opgaver</button><button type="button" class="task-period" data-period="week">Denne uge</button><button type="button" class="task-period" data-period="all">Alle opgaver</button></div>
    <div id="tasksDateNavigation" class="date-navigation"><button type="button" id="tasksPrevBtn" class="icon-button" aria-label="Forrige periode">‹</button><button type="button" id="tasksCurrentBtn" class="minor">I dag</button><button type="button" id="tasksNextBtn" class="icon-button" aria-label="Næste periode">›</button></div></div>
    <div class="tasks-filters"><div id="taskPeopleFilters" class="filters" aria-label="Filtrer efter ansvarlig"></div><div id="taskStatusFilters" class="task-status-filters" role="group" aria-label="Opgavestatus"><button type="button" data-status="open">Udestående</button><button type="button" data-status="all">Alle</button><button type="button" data-status="done">Udførte</button></div></div>
+   <section id="tasksStatus" class="status-board hidden" aria-label="Aktuel opgavestatus"></section>
    <section id="tasksFollowup" class="followup-panel hidden" aria-label="Restopgaver"></section>
    <div class="tasks-summary"><h2 id="tasksPeriodTitle">Dagens opgaver</h2><span class="muted" id="tasksCount"></span></div>
    <section id="tasksPageList" class="tasks-page-list" aria-live="polite"></section>
@@ -82,6 +85,11 @@
    <div class="ai-actions"><button type="button" id="plannerOpenBtn" class="primary">Lav en opgaveplan</button><button type="button" id="plannerSeedBtn" class="minor">Tilføj 15 forslag til opgavearkiv</button></div>
    <p id="plannerStatus" class="muted" role="status"></p>
    <a id="plannerViewPlanLink" class="text-button hidden" href="#opgaver">Se den gemte opgaveplan →</a>
+   </section>
+   <section class="settings-panel hidden" id="needsPanel" aria-label="Behovsopgaver">
+     <div class="settings-panel-head"><div><h2>Behovsopgaver</h2><p class="muted">Ansvar på skift, men kun arbejde når der er behov. Fx opvaskemaskinen eller en bunke vasketøj.</p></div><button id="needAddBtn" class="primary" type="button">+ Ny behovsopgave</button></div>
+     <p class="muted">Gennemgå fordelingen før gemning. Gamle daglige opgaver kan stoppes ved udtrykkeligt valg, uden at slette historik.</p>
+     <p id="needsAdminStatus" role="status" class="muted"></p><div id="needsAdminList"></div>
    </section>
    <section class="settings-panel hidden" id="followupPanel" aria-label="Restopgaver og opfølgning">
      <h2>Restopgaver og opfølgning</h2>
@@ -192,6 +200,7 @@
      </section>
    </div>
  </section>
+ <footer>FamilieHub · Europa/København · <span id="updated">Ikke opdateret</span><span id="buildVersion"></span></footer>
 </main>
 <div id="screensaver" class="screensaver hidden" role="button" tabindex="0" aria-label="Tryk for at gå tilbage til FamilieHub">
  <div class="saver-inner">

@@ -59,6 +59,10 @@ type Event struct {
 	SourceCalendar string   `json:"source_calendar,omitempty"`
 }
 type Task struct {
+	Deadline       string `json:"deadline,omitempty"`
+	DeferredUntil  string `json:"deferred_until,omitempty"`
+	Points         int    `json:"points"`
+	Minutes        int    `json:"minutes"`
 	FollowupPolicy string `json:"followup_policy,omitempty"`
 	FollowupStatus string `json:"followup_status,omitempty"`
 
@@ -180,6 +184,7 @@ func securityHeaders(h http.Handler) http.Handler {
 	})
 }
 func (a *App) routes() {
+	a.needsRoutes()
 	a.followupRoutes()
 	a.tabletRoutes()
 	a.mcpRoutes() // Scoped MCP access; disabled until an administrator enables it.
@@ -583,44 +588,66 @@ func taskOccurrence(due, target time.Time, rule string) (bool, string) {
 }
 
 func (a *App) tasks(day string) ([]Task, error) {
-	rows, err := a.db.Query("SELECT " + taskColumns + " FROM tasks ORDER BY title,id")
-	if err != nil {
-		return nil, err
-	}
+	var result []Task
+	err := a.db.Transaction(func(tx *store.Tx) error { var err error; result, err = tasksForDay(tx, day); return err })
+	return result, err
+}
+
+// Three batched queries instead of two queries per visible chore. A single
+// transaction keeps completion, followup ownership and the displayed day aligned.
+func tasksForDay(q scheduleReader, day string) ([]Task, error) {
 	target, err := time.Parse("2006-01-02", day)
 	if err != nil {
 		return nil, err
 	}
+	rows, err := q.Query(`SELECT t.*,COALESCE(NULLIF(t.effort_points,0),p.points,3) AS points,COALESCE(NULLIF(t.effort_minutes,0),p.minutes,15) AS minutes FROM tasks t LEFT JOIN task_templates p ON p.id=t.template_id ORDER BY t.title,t.id`)
+	if err != nil {
+		return nil, err
+	}
+	first := target.AddDate(0, 0, -6).Format("2006-01-02")
+	completions, err := q.Query("SELECT task_id,day FROM completions WHERE day>=? AND day<=?", first, day)
+	if err != nil {
+		return nil, err
+	}
+	followed, err := q.Query("SELECT * FROM followup_occurrences WHERE occurrence_key>=? AND occurrence_key<=?", first, day)
+	if err != nil {
+		return nil, err
+	}
+	done := map[string]bool{}
+	for _, r := range completions {
+		done[r["task_id"]+":"+r["day"]] = true
+	}
+	snapshots := map[string]map[string]string{}
+	for _, r := range followed {
+		snapshots[r["task_id"]+":"+r["occurrence_key"]] = r
+	}
 	out := []Task{}
 	for _, r := range rows {
 		due, err := time.Parse("2006-01-02", r["due_date"])
-		if err != nil {
+		if err != nil || !plannerTaskHasStarted(r["rotation_start"], day) || taskIsStopped(r, day) {
 			continue
 		}
-		if !plannerTaskHasStarted(r["rotation_start"], day) || taskIsStopped(r, day) {
-			continue
-		}
-		visible, completionKey := taskOccurrenceOn(due, target, r["repeat_rule"], parseNumber(r["week_start"], 1))
+		visible, key := taskOccurrenceOn(due, target, r["repeat_rule"], parseNumber(r["week_start"], 1))
 		if !visible {
 			continue
 		}
-		completed, err := a.db.Query("SELECT day FROM completions WHERE task_id=? AND day=?", r["id"], completionKey)
-		if err != nil {
-			return nil, err
-		}
-		weeks, _ := strconv.Atoi(r["rotation_weeks"])
-		owner := rotatedOwnerOn(r["assigned_to"], r["rotation_members"], r["rotation_start"], weeks, day, parseNumber(r["week_start"], 1))
 		task := taskFromRow(r)
-		task.AssignedTo = owner
-		task.Done = len(completed) > 0
-		task.OccurrenceKey = completionKey
-		follow, fe := a.db.Query("SELECT status,assigned_to FROM followup_occurrences WHERE task_id=? AND occurrence_key=?", r["id"], completionKey)
-		if fe != nil {
-			return nil, fe
+		task.AssignedTo = rotatedOwnerOn(r["assigned_to"], r["rotation_members"], r["rotation_start"], parseNumber(r["rotation_weeks"], 0), day, task.WeekStart)
+		task.Done = done[task.ID+":"+key]
+		task.OccurrenceKey = key
+		task.Deadline = day
+		if isWholeWeek(task.RepeatRule) {
+			task.Deadline = followupDate(key).AddDate(0, 0, 6).Format("2006-01-02")
 		}
-		if len(follow) > 0 {
-			task.FollowupStatus = follow[0]["status"]
-			task.AssignedTo = follow[0]["assigned_to"]
+		task.Points = parseNumber(r["points"], 3)
+		task.Minutes = parseNumber(r["minutes"], 15)
+		if o, ok := snapshots[task.ID+":"+key]; ok {
+			task.FollowupStatus = o["status"]
+			task.AssignedTo = o["assigned_to"]
+			task.Deadline = o["due_on"]
+			task.DeferredUntil = o["deferred_until"]
+			task.Points = parseNumber(o["points"], task.Points)
+			task.Minutes = parseNumber(o["minutes"], task.Minutes)
 		}
 		out = append(out, task)
 	}
