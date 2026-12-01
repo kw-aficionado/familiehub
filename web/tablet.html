@@ -19,13 +19,15 @@
  </div>
 </section>
 <main id="tabletApp" class="app hidden">
- <header class="topbar"><div class="brand"><img class="tablet-house" src="/icon.svg" alt=""><span><strong>FamilieHub</strong><small id="tabletName">Tablet</small></span></div><span id="tabletConnection" class="connection" role="status">Henter data...</span></header>
- <div class="intro"><div><p class="eyebrow" id="tabletDate"></p><h1>Familiens dag</h1><p id="tabletAccess" class="muted"></p></div><div class="date-navigation"><button id="tabletPrev" class="icon-button" aria-label="Forrige dag">&#8249;</button><button id="tabletToday" class="minor">I dag</button><button id="tabletNext" class="icon-button" aria-label="N&#230;ste dag">&#8250;</button></div></div>
+ <header class="topbar"><div class="brand"><img class="tablet-house" src="/icon.svg" alt=""><span><strong>FamilieHub</strong><small id="tabletName">Tablet</small></span></div><div class="top-actions"><a id="tabletPageLink" class="minor" href="#statistik">Statistik</a><span id="tabletConnection" class="connection" role="status">Henter data...</span></div></header>
+ <div class="intro"><div><p class="eyebrow" id="tabletDate"></p><h1 id="tabletPageTitle">Familiens dag</h1><p id="tabletAccess" class="muted"></p></div><div id="tabletDateNavigation" class="date-navigation"><button id="tabletPrev" class="icon-button" aria-label="Forrige dag">&#8249;</button><button id="tabletToday" class="minor">I dag</button><button id="tabletNext" class="icon-button" aria-label="N&#230;ste dag">&#8250;</button></div></div>
  <p id="tabletWarning" class="warning hidden" role="status"></p>
  <nav id="tabletFilters" class="filters" aria-label="Filtrer efter familiemedlem"></nav>
- <section id="tabletStatus" class="status-board hidden" aria-label="Aktuel opgavestatus"></section>
+ <section id="tabletStatisticsPage" class="hidden" aria-label="Statistik"><section id="tabletStatus" class="status-board hidden" aria-label="Aktuel opgavestatus"></section></section>
+ <section id="tabletDayPage" aria-label="Familiens dag">
  <section id="tabletFollowup" class="followup-panel hidden" aria-label="Restopgaver"></section>
  <div class="tablet-columns"><section class="panel"><h2>Aftaler</h2><div id="tabletEvents" aria-live="polite"></div></section><section class="panel"><h2>Dagens opgaver <small id="tabletTaskCount"></small></h2><div id="tabletTasks" aria-live="polite"></div></section></div>
+ </section>
  <footer class="tablet-footer"><p id="tabletUpdated"></p><p id="tabletBuild" class="muted"></p><a href="/" class="text-button">Administration med almindeligt login</a><button id="tabletDisconnect" class="text-button">Afbryd denne tablet</button></footer>
 </main>
 <div id="tabletSaver" class="screensaver hidden" role="button" tabindex="0" aria-label="Tryk for at g&#229; tilbage til FamilieHub"><div class="saver-inner"><p class="saver-label">FamilieHub</p><time id="tabletSaverClock" class="saver-clock"></time><p id="tabletSaverDate" class="saver-date"></p><p class="saver-hint">Tryk p&#229; sk&#230;rmen for at vise dagens overblik</p></div></div>

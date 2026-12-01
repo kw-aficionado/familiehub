@@ -128,3 +128,9 @@ og aktiverede forekomster; `status_board.go` samler dem med eksisterende opgaver
 `web/status-board.js` deles af app/tablet, `web/needs-admin.js` er voksenopsætning.
 Bevar tre separate tabletscopes og identiske optællingsregler på alle skærme.
 Kør `python3 scripts/test-status-browser.py` og den samlede `scripts/check.sh`.
+
+Statistik ligger nu på en separat `#statistik`-side i både normalvisningen og
+på `/tablet`. Kalender og Opgaver har kun kompakte tal på de oprindelige
+navnefiltre; den store oversigt må ikke sættes tilbage på forsiden. Bevar
+personfarver i mørkt/lyst tema. Browserprøven kontrollerer også navigation,
+farver, kompakt dagslayout og uændrede optællingsregler.

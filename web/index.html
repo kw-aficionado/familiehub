@@ -35,7 +35,7 @@
 <main id="app" class="app hidden">
  <header class="topbar">
   <a class="brand brand-link" href="#kalender" aria-label="FamilieHub – gå til kalender"><span class="brand-icon">⌂</span><span class="brand-name"><strong>FamilieHub</strong><small>Familiens overblik</small></span></a>
-  <nav class="main-tabs" aria-label="Hovednavigation"><a class="main-tab" data-page="kalender" href="#kalender">Kalender</a><a class="main-tab" data-page="opgaver" href="#opgaver">Opgaver</a><a class="main-tab" data-page="indstillinger" href="#indstillinger">Indstillinger</a></nav><div class="top-actions"><span id="connection" class="connection">● Online</span><button id="logoutBtn" class="icon-button" title="Log ud" aria-label="Log ud">⇥</button></div>
+  <nav class="main-tabs" aria-label="Hovednavigation"><a class="main-tab" data-page="kalender" href="#kalender">Kalender</a><a class="main-tab" data-page="opgaver" href="#opgaver">Opgaver</a><a class="main-tab" data-page="statistik" href="#statistik">Statistik</a><a class="main-tab" data-page="indstillinger" href="#indstillinger">Indstillinger</a></nav><div class="top-actions"><span id="connection" class="connection">● Online</span><button id="logoutBtn" class="icon-button" title="Log ud" aria-label="Log ud">⇥</button></div>
  </header>
  <div id="warning" class="warning hidden"></div>
  <div id="dashboardView">
@@ -45,7 +45,6 @@
   <div class="date-navigation"><button id="prevBtn" class="icon-button" aria-label="Forrige">‹</button><button id="todayBtn" class="minor">I dag</button><button id="nextBtn" class="icon-button" aria-label="Næste">›</button></div>
  </nav>
  <section id="peopleFilters" class="filters" aria-label="Filtrer efter familiemedlem"></section>
- <section id="homeStatus" class="status-board hidden" aria-label="Aktuel opgavestatus"></section>
  <section id="calendar" class="calendar" aria-label="Kalender"></section>
  <section id="homeFollowup" class="followup-panel hidden" aria-label="Restopgaver"></section>
  <section class="below">
@@ -59,7 +58,6 @@
    <div class="task-toolbar"><div class="task-periods" role="group" aria-label="Tidsperiode"><button type="button" class="task-period active" data-period="today">Dagens opgaver</button><button type="button" class="task-period" data-period="week">Denne uge</button><button type="button" class="task-period" data-period="all">Alle opgaver</button></div>
    <div id="tasksDateNavigation" class="date-navigation"><button type="button" id="tasksPrevBtn" class="icon-button" aria-label="Forrige periode">‹</button><button type="button" id="tasksCurrentBtn" class="minor">I dag</button><button type="button" id="tasksNextBtn" class="icon-button" aria-label="Næste periode">›</button></div></div>
    <div class="tasks-filters"><div id="taskPeopleFilters" class="filters" aria-label="Filtrer efter ansvarlig"></div><div id="taskStatusFilters" class="task-status-filters" role="group" aria-label="Opgavestatus"><button type="button" data-status="open">Udestående</button><button type="button" data-status="all">Alle</button><button type="button" data-status="done">Udførte</button></div></div>
-   <section id="tasksStatus" class="status-board hidden" aria-label="Aktuel opgavestatus"></section>
    <section id="tasksFollowup" class="followup-panel hidden" aria-label="Restopgaver"></section>
    <div class="tasks-summary"><h2 id="tasksPeriodTitle">Dagens opgaver</h2><span class="muted" id="tasksCount"></span></div>
    <section id="tasksPageList" class="tasks-page-list" aria-live="polite"></section>
@@ -69,6 +67,11 @@
      <div class="ai-actions"><button type="button" class="minor" data-ai-mode="today">Dagens overblik</button><button type="button" class="minor" data-ai-mode="week">Prioritér ugen</button><button type="button" class="minor" data-ai-mode="ideas">Giv idéer</button></div>
      <p id="aiAssistStatus" role="status" class="muted"></p><div id="aiAssistResult" class="ai-assist-result hidden"></div>
    </section>
+ </section>
+ <section id="statisticsPage" class="statistics-page hidden" aria-label="Statistik">
+   <div class="settings-heading"><div><p class="eyebrow">FAMILIEHUB</p><h1>Statistik</h1><p class="muted">Aktuelle opgaver og behov – uden at fylde i kalenderen.</p></div><a class="minor" href="#kalender">‹ Tilbage til kalender</a></div>
+   <nav id="statisticsPeopleFilters" class="filters" aria-label="Filtrer statistik efter familiemedlem"></nav>
+   <section id="statisticsStatus" class="status-board hidden" aria-label="Aktuel opgavestatus"></section>
  </section>
  <section id="settingsPage" class="settings-page hidden" aria-label="Indstillinger">
    <div class="settings-heading"><div><p class="eyebrow">FAMILIEHUB</p><h1>Indstillinger</h1><p class="muted">Administrér opgavearkiv, familiemedlemmer og integrationer.</p></div><a class="minor" href="#kalender" id="backToCalendar">‹ Tilbage til kalender</a></div>

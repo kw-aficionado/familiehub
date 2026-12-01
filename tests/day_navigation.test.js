@@ -62,7 +62,7 @@ function boot() {
   const selectors = {
     '[data-period]': withAttribute('data-period', ['today', 'week', 'all']),
     '[data-status]': withAttribute('data-status', ['open', 'all', 'done']),
-    '.main-tab': withAttribute('data-page', ['kalender', 'opgaver', 'indstillinger'])
+    '.main-tab': withAttribute('data-page', ['kalender', 'opgaver', 'statistik', 'indstillinger'])
   };
   const requests = [];
   const data = {entries: [], tasks: []};
@@ -304,4 +304,26 @@ test('a displayed home checkbox stays bound to its original day during navigatio
   let posted;t.context.fetch=async(url,options)=>{if(options.body)posted=JSON.parse(options.body);return {ok:true,status:200,json:async()=>({})}};
   t.app.S.focus=new Date(tomorrow+'T12:00:00');checkbox.checked=true;await checkbox.listeners.change();
   assert.equal(posted.day,today);assert.equal(posted.done,true);
+});
+
+
+test('statistics is a separate route and leaves calendar and task navigation untouched', () => {
+  const {app, context, node, requests, selectors} = boot();
+  app.S.csrf = 'fixture';app.S.filter = 'maja';app.S.taskFilter = 'noah';
+  app.S.people = [{id:'maja',name:'Maja',color:'#8158b1'}];
+  const originalDay=app.dayString(app.S.focus),originalTaskDay=app.dayString(app.S.taskFocus);
+  context.location.hash='#statistik';app.syncPage();
+  assert.equal(app.S.page,'statistik');assert.equal(node('statisticsPage').classList.contains('hidden'),false);
+  for(const id of ['dashboardView','tasksPage','settingsPage'])assert.equal(node(id).classList.contains('hidden'),true);
+  const tab=selectors['.main-tab'].find(x=>x.getAttribute('data-page')==='statistik');
+  assert.equal(tab.getAttribute('aria-current'),'page');
+  const person=node('statisticsPeopleFilters').children[1];
+  assert.equal(person.children[0].className,'dot');assert.equal(person.children[0].style.background,'#8158b1');
+  person.listeners.click();assert.equal(app.S.statsFilter,'maja');
+  assert.equal(app.S.filter,'maja');assert.equal(app.S.taskFilter,'noah');
+  assert.equal(app.dayString(app.S.focus),originalDay);assert.equal(app.dayString(app.S.taskFocus),originalTaskDay);
+  assert.equal(requests.length,0,'Switching to statistics must not fetch calendars');
+  context.location.hash='#kalender';app.syncPage();
+  assert.equal(node('statisticsPage').classList.contains('hidden'),true);
+  assert.equal(node('dashboardView').classList.contains('hidden'),false);
 });

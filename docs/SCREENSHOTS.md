@@ -89,3 +89,7 @@ data og en ny lokal database. Inter hentes fra samme lokale app-origin.
 Statusboardet (`statusboard.webp`) og afventende behov (`behovsopgaver.webp`)
 optages sidst i den samme isolerede demokørsel. Aktivering, tjek og ansvar
 bruger udelukkende fiktive personer og nye testdata.
+
+Statusbilledet viser den separate Statistik-side. Kalender-, opgave- og
+tabletbilleder viser det oprindelige dagslayout med små tal ved navnene,
+ikke et ekstra statuspanel over kalenderen. Alle optagelser bruger fiktive data.
