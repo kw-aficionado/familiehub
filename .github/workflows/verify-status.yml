@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,27 +35,24 @@ jobs:
               subprocess.run(['git', 'apply', '--check', '-'], input=patch, check=True)
               subprocess.run(['git', 'apply', '-'], input=patch, check=True)
           PY
-      - name: Apply readable tablet startup and deadline regression fix
+      - name: Apply reviewed regression fixes without weakening assertions
         run: |
-          if ! git apply --reverse --check .github/status-polish.patch 2>/dev/null; then
-            git apply --check .github/status-polish.patch
-            git apply .github/status-polish.patch
-          fi
-      - name: Fix stale counts and retain strict offline browser assertions
-        run: |
-          if ! git apply --reverse --check .github/status-offline.patch 2>/dev/null; then
-            git apply --check .github/status-offline.patch
-            git apply .github/status-offline.patch
-          fi
+          for patch in .github/status-polish.patch .github/status-offline.patch .github/status-lifecycle.patch; do
+            if ! git apply --reverse --check "$patch" 2>/dev/null; then
+              git apply --check "$patch"
+              git apply "$patch"
+            fi
+          done
       - name: Backend, focused UI and syntax verification
         run: |
           go test -timeout 5m ./...
           node --test $(find tests -name '*.test.js' ! -name documentation.test.js | sort)
           for file in web/*.js; do node --check "$file"; done
       - name: Install isolated real-browser tools
+        timeout-minutes: 5
         run: |
           python -m pip install -r scripts/screenshots-requirements.txt
-          python -m playwright install --with-deps chromium
+          python -m playwright install chromium
       - name: Exercise complete status and needs workflow
         run: python scripts/test-status-browser.py --artifacts /tmp/status-review
       - name: Preserve tablet, followup, planning, midnight and display behavior
