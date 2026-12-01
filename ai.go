@@ -45,11 +45,16 @@ func validAIBase(raw string)bool {
  u,err:=url.Parse(raw)
  if err!=nil || u.Host=="" || u.User!=nil || u.RawQuery!="" || u.Fragment!="" || !(u.Scheme=="http"||u.Scheme=="https"){return false}
  if u.Scheme=="https"{return true}
- // Unencrypted traffic is allowed only to numeric LAN addresses and localhost.
+ // HTTP is limited to loopback, numeric private IPs and the RFC 6598 shared
+ // range used by Tailscale (100.64.0.0/10). IsPrivate does not include it.
+ // The address alone does not establish a VPN; routing must be trusted.
  host:=u.Hostname()
  if host=="localhost"{return true}
  ip:=net.ParseIP(host)
- return ip!=nil && (ip.IsLoopback()||ip.IsPrivate())
+ if ip==nil{return false}
+ v4:=ip.To4()
+ shared:=v4!=nil && v4[0]==100 && v4[1]>=64 && v4[1]<=127
+ return ip.IsLoopback()||ip.IsPrivate()||shared
 }
 func (a *App) encryptAIKey(value string)(string,error) {
  block,err:=aes.NewCipher(a.key)
@@ -107,7 +112,7 @@ func (a *App) aiConfigPut(w http.ResponseWriter,r *http.Request){
  if v.Model!=""&&!aiModelPattern.MatchString(v.Model){apiError(w,400,"Ugyldigt modelnavn");return}
  if v.Provider!="off"&&v.Model==""{apiError(w,400,"Indtast modelnavnet");return}
  if !aiTimePattern.MatchString(v.ReminderTime){apiError(w,400,"Ugyldigt tidspunkt");return}
- if v.Provider=="compatible"&&!validAIBase(v.BaseURL){apiError(w,400,"Brug en gyldig HTTPS-URL eller lokal HTTP-adresse");return}
+ if v.Provider=="compatible"&&!validAIBase(v.BaseURL){apiError(w,400,"Brug HTTPS eller HTTP til localhost, en privat IP eller en VPN-IP i 100.64.0.0/10");return}
  if v.Provider!="compatible"&&v.BaseURL!=""{apiError(w,400,"Brugerdefineret API-adresse gælder kun kompatible udbydere");return}
  if len(v.APIKey)>4096{apiError(w,400,"API-nøglen er for lang");return}
  current,err:=a.loadAIConfig()
