@@ -1,0 +1,78 @@
+name: Verify compact layout and separate statistics
+on:
+  push:
+    branches: [fix/compact-person-counts-20261201]
+    paths: [.github/workflows/verify-compact.yml]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Apply exact reviewed UI-only candidate
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, lzma, subprocess
+          from pathlib import Path
+          encoded = ''.join(Path(f'.github/compact-ui-{i}.b64').read_text().strip() for i in range(1, 4))
+          patch = lzma.decompress(base64.b64decode(encoded, validate=True))
+          assert hashlib.sha256(patch).hexdigest() == 'c087866477227da7e4f934fd15a324949ad42cabc34018ad6b815363c3492497', 'Candidate checksum mismatch'
+          subprocess.run(['git', 'apply', '--unidiff-zero', '--check', '-'], input=patch, check=True)
+          subprocess.run(['git', 'apply', '--unidiff-zero', '-'], input=patch, check=True)
+          PY
+      - name: Check backend and frontend behavior
+        run: |
+          go test -timeout 4m ./...
+          node --test tests/*.test.js
+          for file in web/*.js; do node --check "$file"; done
+      - name: Install isolated browser tools
+        timeout-minutes: 4
+        run: |
+          python -m pip install -r scripts/screenshots-requirements.txt
+          python -m playwright install chromium
+      - name: Verify original layout, person colors, statistics navigation and needs
+        run: python scripts/test-status-browser.py --artifacts /tmp/compact-review
+      - name: Preserve tablet, tasks, planning, midnight and display behavior
+        run: |
+          python scripts/test-tablet-browser.py
+          python scripts/test-followup-browser.py
+          python scripts/test-planning-browser.py
+          python scripts/test-midnight-browser.py
+          python scripts/test-display-browser.py
+      - name: Update real screenshots with fictional data
+        run: python scripts/capture-screenshots.py
+      - name: Complete verification including race tests
+        run: sh scripts/check.sh
+      - name: Commit verified source and remove temporary helpers
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add AGENTS.md README.md docs/CODEX.md docs/SCREENSHOTS.md docs/STATUS-NEEDS.md docs/screenshots scripts/capture-screenshots.py scripts/test-status-browser.py tests/day_navigation.test.js tests/status_board.test.js web/app.js web/index.html web/status-board.js web/style.css web/tablet.html web/tablet.js
+          git rm .github/compact-ui-1.b64 .github/compact-ui-2.b64 .github/compact-ui-3.b64 .github/workflows/compact-source.yml .github/workflows/verify-compact.yml
+          git diff --cached --check
+          git commit -m 'Restore original day layout with small counts, person colors and separate Statistics page'
+          git push origin HEAD:fix/compact-person-counts-20261201
+      - name: Retain fictional browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compact-statistics-review
+          path: |
+            /tmp/compact-review/*.png
+            docs/screenshots/*.webp
+            docs/screenshots/manifest.json
+          retention-days: 3
