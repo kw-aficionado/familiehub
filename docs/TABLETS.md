@@ -87,3 +87,11 @@ og [OWASP Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authent
 Administrator kan desuden tilvælge **Tillad afslutning af synlige restopgaver**.
 Det er adskilt fra dagens afkrydsninger og fra administratoradgang.
 Se [Restopgaver og opfølgning](FOLLOWUP.md) for regler og historik.
+
+## Behovsopgaver og status
+
+Statusboardet og tællerne vises også på skrivebeskyttede tablets.
+**Tillad aktivering, tjek og afslutning af behovsopgaver** er en ny separat
+tilladelse under Redigér. Den giver ikke adgang til voksenhistorik eller
+konfiguration. Eksisterende enheder får ikke tilladelsen automatisk, og
+ny parring er ikke nødvendig. Se [status og behov](STATUS-NEEDS.md).

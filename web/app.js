@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var S = {csrf:'', account:null, accounts:[], view:'day', weekStart:1, focus:familyToday(), filter:'', people:[], events:[], tasks:[], templates:[], allTasks:[], settingsOpen:false, settingsTab:'templates', settingsQuery:'', page:'kalender', taskPeriod:'today', taskFocus:familyToday(), taskFilter:'', taskStatus:'all', weekEntries:[], todayEvents:[], todayDate:'', loading:0, taskLoading:0, socket:null};
-  var planningTools=null,tabletTools=null,followupTools=null,dayRollover=null;
+  var planningTools=null,tabletTools=null,followupTools=null,dayRollover=null,statusTools=null,needsAdmin=null;
   var $ = function(id){return document.getElementById(id)};
   function el(tag,props,text){var x=document.createElement(tag);if(props)Object.keys(props).forEach(function(k){x.setAttribute(k,props[k])});if(text!==undefined)x.textContent=text;return x}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -34,7 +34,7 @@
   function show(id){$(id).classList.remove('hidden')}
   function hide(id){$(id).classList.add('hidden')}
   function errorMessage(x){return x&&x.error?x.error:'Der opstod en fejl. Prøv igen.'}
-  function setOnline(v){$('connection').textContent=v?'● Online':'● Offline';$('connection').className='connection '+(v?'':'offline')}
+  function setOnline(v){if(!v&&statusTools)statusTools.stale('Forbindelsen er usikker. Viser senest hentede tal.');$('connection').textContent=v?'● Online':'● Offline';$('connection').className='connection '+(v?'':'offline')}
   async function api(path,method,body){
     var opts={method:method||'GET',credentials:'same-origin',headers:{}};
     if(body!==undefined){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body)}
@@ -57,6 +57,7 @@
   // Advance only a view following today/current week; preserve deliberate browsing.
   function rolloverDay(next,previous){
     if(!$('modal').classList.contains('hidden'))return false;
+    if(statusTools)statusTools.stale('Henter den nye dags status...');
     var prior=new Date(previous+'T12:00:00'),current=new Date(next+'T12:00:00');
     var home=dayString(S.focus)===previous||(S.view==='week'&&dayString(startWeek(S.focus))===dayString(startWeek(prior)));
     var tasks=dayString(S.taskFocus)===previous||(S.taskPeriod==='week'&&dayString(startWeek(S.taskFocus))===dayString(startWeek(prior)));
@@ -107,11 +108,11 @@
     var r=range();$('currentDate').textContent=formatDate(S.focus,{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
     $('viewTitle').textContent=S.view==='week'?('Ugeoverblik · '+formatDate(r.start,{day:'numeric',month:'short'})+' – '+formatDate(addDays(r.start,6),{day:'numeric',month:'short',year:'numeric'})):'Dagsoverblik';
     $('taskDate').textContent='Opgaver for '+formatDate(S.focus,{weekday:'long',day:'numeric',month:'long'});
-    renderFilters();renderCalendar();renderTasks();renderToday();if(typeof followupTools!=='undefined'&&followupTools)followupTools.render();
+    renderFilters();renderCalendar();renderTasks();renderToday();if(statusTools)statusTools.render();if(typeof followupTools!=='undefined'&&followupTools)followupTools.render();
   }
   function weekNumber(date){var d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));var start=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil((((d-start)/86400000)+1)/7)}
-  function renderFilters(){var root=$('peopleFilters');root.replaceChildren();var all=el('button',{'class':'chip'+(!S.filter?' selected':''),'type':'button'},'Alle');all.addEventListener('click',function(){S.filter='';render()});root.appendChild(all);
-    S.people.forEach(function(p){var b=el('button',{'class':'chip'+(S.filter===p.id?' selected':''),'type':'button'});var dot=el('i',{'class':'dot'});dot.style.background=p.color;b.appendChild(dot);b.appendChild(document.createTextNode(p.name));b.addEventListener('click',function(){S.filter=S.filter===p.id?'':p.id;render()});root.appendChild(b)})
+  function renderFilters(){var root=$('peopleFilters');root.replaceChildren();var all=el('button',{'class':'chip'+(!S.filter?' selected':''),'type':'button'},'Alle');all.setAttribute('data-person-id','');all.setAttribute('aria-label','Alle');all.addEventListener('click',function(){S.filter='';render()});root.appendChild(all);
+    S.people.forEach(function(p){var b=el('button',{'class':'chip'+(S.filter===p.id?' selected':''),'type':'button'});b.setAttribute('data-person-id',p.id);b.setAttribute('aria-label',p.name);var dot=el('i',{'class':'dot'});dot.style.background=p.color;b.appendChild(dot);b.appendChild(document.createTextNode(p.name));b.addEventListener('click',function(){S.filter=S.filter===p.id?'':p.id;render()});root.appendChild(b)})
   }
   function filteredEvents(){return S.events.filter(matchesPersonFilter)}
   function matchesDay(ev,date){var st=new Date(ev.start_at),en=new Date(ev.end_at),start=localMidnight(date),end=addDays(start,1);return st<end&&en>start}
@@ -279,10 +280,10 @@
   function renderTaskPeopleFilters(){
     var root=$('taskPeopleFilters');root.replaceChildren();
     var all=el('button',{'type':'button','class':'chip'+(!S.taskFilter?' selected':'')},'Alle');
-    all.addEventListener('click',function(){S.taskFilter='';renderTasksPage()});root.appendChild(all);
+    all.setAttribute('data-person-id','');all.setAttribute('aria-label','Alle');all.addEventListener('click',function(){S.taskFilter='';renderTasksPage()});root.appendChild(all);
     S.people.forEach(function(p){
       var chip=el('button',{'type':'button','class':'chip'+(S.taskFilter===p.id?' selected':'')});
-      var dot=el('i',{'class':'dot'});dot.style.background=p.color;chip.appendChild(dot);
+      chip.setAttribute('data-person-id',p.id);chip.setAttribute('aria-label',p.name);var dot=el('i',{'class':'dot'});dot.style.background=p.color;chip.appendChild(dot);
       chip.appendChild(document.createTextNode(p.name));
       chip.addEventListener('click',function(){S.taskFilter=S.taskFilter===p.id?'':p.id;renderTasksPage()});
       root.appendChild(chip);
@@ -296,7 +297,7 @@
     document.querySelectorAll('[data-status]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-status')===S.taskStatus)});
     $('tasksDateNavigation').classList.toggle('hidden',all);
     $('taskStatusFilters').classList.toggle('hidden',all);
-    renderTaskPeopleFilters();
+    renderTaskPeopleFilters();if(statusTools)statusTools.render();
     var entries=all?S.allTasks.slice():S.weekEntries.slice();
     if(period==='today')entries=entries.filter(function(t){return t.day===dayString(S.taskFocus)});
     if(period==='week'){
@@ -1040,7 +1041,13 @@
   function loadBuild(){fetch('/api/version',{cache:'no-store',credentials:'same-origin'}).then(function(r){return r.json()}).then(function(v){var commit=(v.commit||'dev').substring(0,8);$('buildVersion').textContent=' · Build '+commit}).catch(function(){})}
   planningTools=window.FamilyHubPlanningTools.setup({S:S,$:$,el:el,esc:esc,api:api,nameOf:nameOf,repeatLabel:repeatLabel,isAdmin:accountIsAdmin,openModal:openModal,closeModal:closeModal,receipt:showSavedPlannerPlan,load:load});
   tabletTools=window.FamilyHubTablets.setup({S:S,$:$,el:el,esc:esc,api:api,isAdmin:accountIsAdmin,openModal:openModal,closeModal:closeModal});
-  followupTools=window.FamilyHubFollowup.setup({onBoard:function(){renderTasks();if(S.page==='opgaver')renderTasksPage()},S:S,esc:esc,api:api,nameOf:nameOf,isAdmin:accountIsAdmin,openModal:openModal,closeModal:closeModal,afterChange:async function(){await load();if(S.page==='opgaver')await loadTasksPage()}});
+  needsAdmin=window.FamilyHubNeedsAdmin.setup({S:S,esc:esc,api:api,nameOf:nameOf,isAdmin:accountIsAdmin,openModal:openModal,closeModal:closeModal,refresh:function(){return followupTools.refresh()}});
+  statusTools=window.FamilyHubStatusBoard.setup({hosts:['homeStatus','tasksStatus'],filterHosts:['peopleFilters','taskPeopleFilters'],api:api,nameOf:nameOf,isAdmin:accountIsAdmin,
+    filter:function(id){return id==='tasksStatus'?S.taskFilter:S.filter},
+    setFilter:function(id,host){if(host==='tasksStatus'){S.taskFilter=id;renderTasksPage()}else{S.filter=id;render()}},
+    canAct:function(item){return item.kind==='task'||item.kind==='idle'||accountIsAdmin()||!!(S.account&&S.account.person_id&&S.account.person_id===item.assigned_to)},
+    reviewNeed:function(item){needsAdmin.review(item)},refresh:function(){return followupTools.refresh()}});
+  followupTools=window.FamilyHubFollowup.setup({onBoard:function(b){statusTools.setBoard(b.status_board);needsAdmin.setBoard(b.status_board);renderTasks();if(S.page==='opgaver')renderTasksPage()},onBoardError:function(e){statusTools.stale('Status kunne ikke opdateres: '+e.message)},onClear:function(){statusTools.clear();needsAdmin.clear()},S:S,esc:esc,api:api,nameOf:nameOf,isAdmin:accountIsAdmin,openModal:openModal,closeModal:closeModal,afterChange:async function(){await load();if(S.page==='opgaver')await loadTasksPage()}});
   dayRollover=window.FamilyHubDayRollover.watch({onChange:rolloverDay});
   restoreDisplaySettings();
   loadBuild();

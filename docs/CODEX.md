@@ -120,3 +120,11 @@ fontvalget, og tabletindstillingen gemmes i eksisterende `display_json`.
 `web/event-time.js` formatterer start/slut i dansk tid uden netværkskald.
 Kør `python3 scripts/test-display-browser.py` sammen med `sh scripts/check.sh`.
 Testen starter altid en ny lokal server med midlertidige fiktive data.
+
+## Status og behovsopgaver
+
+Læs [STATUS-NEEDS.md](STATUS-NEEDS.md). `needs.go` gemmer særskilte ansvar
+og aktiverede forekomster; `status_board.go` samler dem med eksisterende opgaver.
+`web/status-board.js` deles af app/tablet, `web/needs-admin.js` er voksenopsætning.
+Bevar tre separate tabletscopes og identiske optællingsregler på alle skærme.
+Kør `python3 scripts/test-status-browser.py` og den samlede `scripts/check.sh`.

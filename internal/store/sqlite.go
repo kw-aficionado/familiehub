@@ -138,6 +138,16 @@ func (d *DB) ExecBatch(statements []Statement) error {
 
 func (d *DB) Init() error {
 	statements := []string{
+
+		`CREATE TABLE IF NOT EXISTS need_series(id TEXT PRIMARY KEY,title TEXT NOT NULL,template_id TEXT NOT NULL DEFAULT '',members TEXT NOT NULL,starter TEXT NOT NULL,start_date TEXT NOT NULL,week_start INTEGER NOT NULL,rotate_weeks INTEGER NOT NULL,deadline_hours INTEGER NOT NULL,points INTEGER NOT NULL,minutes INTEGER NOT NULL,active INTEGER NOT NULL DEFAULT 1,version INTEGER NOT NULL DEFAULT 1,last_checked_on TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL)`,
+		`CREATE TABLE IF NOT EXISTS need_occurrences(id TEXT PRIMARY KEY,series_id TEXT NOT NULL,title TEXT NOT NULL,original_owner TEXT NOT NULL,assigned_to TEXT NOT NULL,activated_at TEXT NOT NULL,due_at TEXT NOT NULL,deferred_until TEXT NOT NULL DEFAULT '',points INTEGER NOT NULL,minutes INTEGER NOT NULL,status TEXT NOT NULL DEFAULT 'open',completed_at TEXT NOT NULL DEFAULT '',performed_by TEXT NOT NULL DEFAULT '',help_requested INTEGER NOT NULL DEFAULT 0,version INTEGER NOT NULL DEFAULT 1,FOREIGN KEY(series_id) REFERENCES need_series(id))`,
+		`CREATE UNIQUE INDEX IF NOT EXISTS need_one_open ON need_occurrences(series_id) WHERE status='open'`,
+		`CREATE INDEX IF NOT EXISTS need_status_due ON need_occurrences(status,due_at)`,
+		`CREATE INDEX IF NOT EXISTS need_completed ON need_occurrences(completed_at) WHERE completed_at<>''`,
+		`CREATE TABLE IF NOT EXISTS need_receipts(request_id TEXT PRIMARY KEY,request_hash TEXT NOT NULL,response TEXT NOT NULL)`,
+		`CREATE TABLE IF NOT EXISTS need_audit(id INTEGER PRIMARY KEY AUTOINCREMENT,series_id TEXT NOT NULL,occurrence_id TEXT NOT NULL DEFAULT '',action TEXT NOT NULL,actor TEXT NOT NULL,recorded_at TEXT NOT NULL,detail TEXT NOT NULL)`,
+		`CREATE INDEX IF NOT EXISTS need_audit_series ON need_audit(series_id,id)`,
+
 		`CREATE TABLE IF NOT EXISTS tablet_devices(id TEXT PRIMARY KEY,name TEXT NOT NULL,can_complete INTEGER NOT NULL DEFAULT 0,person_filter TEXT NOT NULL DEFAULT '',display_json TEXT NOT NULL,created_at TEXT NOT NULL,revoked_at TEXT NOT NULL DEFAULT '',pair_hash TEXT NOT NULL DEFAULT '',pair_expires TEXT NOT NULL DEFAULT '')`,
 		`CREATE UNIQUE INDEX IF NOT EXISTS tablet_pair_hash ON tablet_devices(pair_hash) WHERE pair_hash<>''`,
 		`CREATE TABLE IF NOT EXISTS tablet_sessions(device_id TEXT PRIMARY KEY,token_hash TEXT NOT NULL UNIQUE,paired_at TEXT NOT NULL,last_seen TEXT NOT NULL,idle_expires TEXT NOT NULL,absolute_expires TEXT NOT NULL,FOREIGN KEY(device_id) REFERENCES tablet_devices(id) ON DELETE CASCADE)`,
@@ -199,6 +209,7 @@ func (d *DB) Init() error {
 		{"tasks", "effort_minutes", "INTEGER NOT NULL DEFAULT 0"},
 		{"task_templates", "followup_policy", "TEXT NOT NULL DEFAULT ''"},
 		{"tablet_devices", "can_followup", "INTEGER NOT NULL DEFAULT 0"},
+		{"tablet_devices", "can_needs", "INTEGER NOT NULL DEFAULT 0"},
 		{"task_templates", "category", "TEXT NOT NULL DEFAULT 'Diverse'"},
 		{"task_templates", "minutes", "INTEGER NOT NULL DEFAULT 15"},
 		{"task_templates", "points", "INTEGER NOT NULL DEFAULT 3"},
