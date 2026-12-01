@@ -1,0 +1,30 @@
+name: Isolated compact UI source
+on:
+  push:
+    branches: [fix/compact-person-counts-20261201]
+    paths: [.github/workflows/compact-source.yml]
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Export tracked source and development dependencies
+        run: |
+          mkdir -p /tmp/compact-inputs
+          git archive --format=tar.gz HEAD > /tmp/compact-inputs/source.tar.gz
+          go mod vendor
+          tar -czf /tmp/compact-inputs/vendor.tar.gz vendor
+      - uses: actions/upload-artifact@v4
+        with:
+          name: compact-development-inputs
+          path: /tmp/compact-inputs/*.tar.gz
+          retention-days: 2
